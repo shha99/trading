@@ -1,4 +1,6 @@
 """봇 한 주기 전체 흐름 + 안전장치 (네트워크 없이, 가짜 시세·가짜 거래소)."""
+import json
+
 import pandas as pd
 import pytest
 
@@ -142,6 +144,76 @@ def test_sanity_block(hourly, cfg, tmp_path):
     w = bot.run_cycle(t)["weights"]
     if any(abs(v) > 0.01 for v in w.values()):
         assert not api.orders
+
+
+def test_stale_data_retries_then_skips(hourly, cfg, tmp_path):
+    """현재 봉이 늦으면 30초 간격으로 10분까지 조용히 재시도, 마지막에만 알림 후 다음 정각."""
+    class LateMarket(FakeMarket):
+        def sync(self, now=None):
+            return {s: h[h.index < now.floor("1h")] for s, h in self.H.items()}   # 현재 봉 없음
+    n = Collect()
+    bot = Bot(_settings(tmp_path), cfg=cfg, market=LateMarket(hourly), notifier=n)
+    t = pd.Timestamp("2023-02-01 05:00:20")
+    assert bot._tick(t) == t + pd.Timedelta(seconds=30)
+    assert bot._tick(pd.Timestamp("2023-02-01 05:09:20")) == pd.Timestamp("2023-02-01 05:09:50")
+    assert not n.msgs
+    assert bot._tick(pd.Timestamp("2023-02-01 05:09:50")) == pd.Timestamp("2023-02-01 06:00:20")
+    assert len(n.msgs) == 1 and "건너뜀" in n.msgs[0]
+
+
+def test_stale_then_data_arrives(hourly, cfg, tmp_path):
+    class Flaky(FakeMarket):
+        calls = 0
+        def sync(self, now=None):
+            self.calls += 1
+            cut = now.floor("1h") - (pd.Timedelta("1h") if self.calls == 1 else pd.Timedelta(0))
+            return {s: h[h.index <= cut] for s, h in self.H.items()}
+    bot = Bot(_settings(tmp_path), cfg=cfg, market=Flaky(hourly), notifier=Collect())
+    t = pd.Timestamp("2023-02-01 05:00:20")
+    assert bot._tick(t) == t + pd.Timedelta(seconds=30)
+    assert bot._tick(t + pd.Timedelta(seconds=30)) == pd.Timestamp("2023-02-01 06:00:20")
+    assert json.loads(bot.journal.last_cycles(1)[0][2])["status"] == "ok"
+
+
+def test_slippage_vs_bar_close_recorded(hourly, cfg, tmp_path):
+    t = pd.Timestamp("2023-02-01 05:00:20")
+    close = {a: float(hourly[a].close.loc[t.floor("1h") - pd.Timedelta("1h")]) for a in ("BTC", "ETH")}
+    api = FakeAPI({"BTCUSDT": close["BTC"] * 0.999, "ETHUSDT": close["ETH"] * 0.999}, wallet=5000.0)  # 종가 후 −10bp
+    bot = Bot(_settings(tmp_path, mode="testnet"), cfg=cfg, market=FakeMarket(hourly),
+              broker=BinanceBroker(api, 3, cfg.taker_fee), notifier=Collect())
+    bot.setup()
+    bot.run_cycle(t)
+    rows = bot.journal.db.execute("SELECT side, slippage_bps, slip_close_bps, bar_close FROM orders").fetchall()
+    assert len(rows) == 2
+    for side, ex, cl, bc in rows:                    # 둘 다 숏 진입: 종가보다 싸게 팔았으니 종가 대비 불리(+)
+        assert side == "SELL" and ex == pytest.approx(-1.0, abs=0.01) and cl == pytest.approx(9.0, abs=0.05)
+    summ = bot.journal.slippage_summary("2000-01-01")
+    assert {r[0] for r in summ} == {"BTC", "ETH"}
+
+
+def test_old_journal_is_migrated(tmp_path):
+    import sqlite3
+    db = sqlite3.connect(tmp_path / "j.sqlite")
+    db.execute("CREATE TABLE orders (id INTEGER PRIMARY KEY AUTOINCREMENT, bar TEXT, ran_at TEXT, mode TEXT,"
+               " asset TEXT, side TEXT, qty REAL, ref_price REAL, avg_price REAL, slippage_bps REAL, fee REAL,"
+               " reduce_only INTEGER, ok INTEGER, order_id TEXT, kind TEXT, error TEXT)")
+    db.commit(); db.close()
+    from bbbot.store import Journal
+    j = Journal(tmp_path / "j.sqlite")
+    assert {"bar_close", "slip_close_bps"} <= {r[1] for r in j.db.execute("PRAGMA table_info(orders)")}
+
+
+def test_dd_breaker_off_by_default(hourly, cfg, tmp_path, monkeypatch):
+    monkeypatch.delenv("ACCOUNT_MAX_DD", raising=False)
+    s = _settings(tmp_path, mode="testnet")
+    assert s.account_max_dd == 0
+    api = FakeAPI({"BTCUSDT": 40000.0, "ETHUSDT": 3000.0}, wallet=1000.0)
+    bot = Bot(s, cfg=cfg, market=FakeMarket(hourly), broker=BinanceBroker(api, 3, cfg.taker_fee), notifier=Collect())
+    bot.setup()
+    t = pd.Timestamp("2023-02-01 05:00:20")
+    bot.run_cycle(t)
+    api.wallet = 300.0                                          # −70%여도 정지하지 않음
+    assert bot.run_cycle(t + pd.Timedelta("1h"))["status"] == "ok" and not bot.state.d["halted"]
 
 
 def test_live_requires_confirm(tmp_path):

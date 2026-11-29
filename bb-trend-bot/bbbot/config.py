@@ -49,10 +49,15 @@ class BotSettings:
     leverage: int = field(default_factory=lambda: int(os.getenv("LEVERAGE", "3")))
     # 매시 정각 몇 초 뒤에 돌지 (바이낸스가 직전 봉을 확정할 시간)
     cycle_delay_sec: float = field(default_factory=lambda: _f("CYCLE_DELAY_SEC", "20"))
+    # 현재 봉 데이터가 아직 없으면 이 간격으로, 정각 후 이 시간(분)까지 재시도
+    stale_retry_sec: float = field(default_factory=lambda: _f("STALE_RETRY_SEC", "30"))
+    stale_retry_minutes: float = field(default_factory=lambda: _f("STALE_RETRY_MINUTES", "10"))
 
-    # --- 안전장치 (전략 명세 밖에서 추가한 것. 백테스트 MDD -27.7%보다 훨씬 넓게 잡아 평소엔 안 걸림) ---
-    # 계좌 잔고가 봇 기록상 최고점 대비 이만큼 빠지면 전량 청산 후 정지 (0이면 끔)
-    account_max_dd: float = field(default_factory=lambda: _f("ACCOUNT_MAX_DD", "0.40"))
+    # --- 안전장치 (전략 명세 밖에서 추가한 것) ---
+    # 계좌 DD 차단기: 봇 기록상 최고 잔고 대비 이만큼 빠지면 전량 청산 후 정지(재개는 수동 resume).
+    # 기본은 꺼짐(0) — 고정 DD 정지 대신 전략 안의 동적 규칙(5연패 휴식)을 쓰기로 한 결정을 따름.
+    # 비상용으로 켜려면 예: 0.40
+    account_max_dd: float = field(default_factory=lambda: _f("ACCOUNT_MAX_DD", "0"))
     # 주문 직전 최종 점검: 합산 명목이 잔고의 이 배수를 넘으면 그 시간 주문 전부 취소
     hard_gross_limit: float = field(default_factory=lambda: _f("HARD_GROSS_LIMIT", "2.2"))
     # 1회 주문 명목이 잔고의 이 배수를 넘으면 주문 취소 (데이터 오류·단위 실수 방지)

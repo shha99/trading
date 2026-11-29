@@ -35,31 +35,47 @@ class Fill:
     ok: bool
     order_id: str = ""
     error: str = ""
+    bar_close: float = 0.0
+
+    def _bps(self, base: float) -> float:
+        if not self.ok or not base or not self.avg_price:
+            return 0.0
+        sgn = 1 if self.side == "BUY" else -1
+        return (self.avg_price / base - 1) * sgn * 1e4          # +면 불리
 
     @property
     def slippage_bps(self) -> float:
-        if not self.ok or not self.ref_price:
-            return 0.0
-        sgn = 1 if self.side == "BUY" else -1
-        return (self.avg_price / self.ref_price - 1) * sgn * 1e4
+        """주문 직전 현재가 대비 체결가 (순수 체결 비용)."""
+        return self._bps(self.ref_price)
+
+    @property
+    def slippage_vs_close_bps(self) -> float:
+        """직전 봉 종가 대비 체결가. 백테스트 가정(종가 + 0.5bp)과 비교할 값.
+        종가 이후 주문까지의 가격 변동이 포함된다."""
+        return self._bps(self.bar_close)
 
 
 # =============================================================================
 class PaperBroker:
-    """가상 계좌. simulate()와 같은 방식으로 손익·펀딩비·수수료·슬리피지를 계산한다.
+    """가상 계좌. simulate()와 같은 방식으로 손익·펀딩비·청산 점검·수수료·슬리피지를 계산한다.
 
-    - 봉 t 시작 시 기준가 = 봉 t-1 종가 (simulate의 px = P[t-1])
-    - 가격 손익 = q × (이번 기준가 − 지난 기준가)
-    - 펀딩비 = 정산 시각 T에 q(봉 T-1 동안 보유) × 봉 T-1 종가 × 펀딩비율
+    지난 주기 봉 t0부터 이번 봉 t 직전(t-1)까지 한 봉씩 simulate()와 같은 순서로 처리한다:
+      1) 봉 안 최악가(롱은 저가, 숏은 고가) 기준 청산 점검: 계좌가치 <= 유지증거금 × 명목 → 잔고 0
+      2) 가격 손익 q × (종가_b − 종가_b-1)
+      3) 정산 시각 b+1의 펀딩비 q × 종가_b × 펀딩비율
+    봇이 오래 꺼져 있어도 그 사이 봉을 전부 같은 방식으로 처리한다(그동안 포지션은 그대로였으므로).
+    정산 직후 펀딩비가 아직 API에 안 올라온 경우만, 다음 주기에 그 시각 보유 수량(pos_hist)으로 소급 부과한다.
     """
 
-    def __init__(self, state_path: Path, seed_usdt: float, taker_fee: float, slippage: float):
-        self.path, self.fee, self.slip = Path(state_path), taker_fee, slippage
+    def __init__(self, state_path: Path, seed_usdt: float, taker_fee: float, slippage: float,
+                 maint_margin: float = 0.005):
+        self.path, self.fee, self.slip, self.mm = Path(state_path), taker_fee, slippage, maint_margin
+        self.liquidated_at = None
         if self.path.exists():
             self.st = json.loads(self.path.read_text())
         else:
             self.st = dict(equity=seed_usdt, q={a: 0.0 for a in SYMBOL}, last_px={}, last_bar=None,
-                           last_funding={a: None for a in SYMBOL}, pos_hist=[])
+                           last_funding={a: None for a in SYMBOL}, pos_hist=[], min_liq_room=None)
 
     def save(self) -> None:
         tmp = self.path.with_suffix(".tmp")
@@ -74,24 +90,64 @@ class PaperBroker:
                 q = qs[asset]
         return q
 
+    def _late_funding(self, H, a: str, upto: pd.Timestamp) -> None:
+        """지난 주기에 아직 안 올라왔던 정산분 (last_funding, upto] 소급 부과."""
+        lf = self.st["last_funding"][a]
+        if lf is None:                         # 아직 부과한 적 없음 → 첫 포지션 기록 이후 전부
+            if not self.st["pos_hist"]:
+                return
+            lf = self.st["pos_hist"][0][0]
+        sr = H[a].settle_rate.dropna()
+        for T, rate in sr[(sr.index > pd.Timestamp(lf)) & (sr.index <= upto)].items():
+            bar = T - pd.Timedelta("1h")
+            qq, p = self._q_during(bar, a), H[a].close.get(bar, np.nan)
+            if qq and np.isfinite(p):
+                self.st["equity"] -= qq * p * rate
+            self.st["last_funding"][a] = str(T)
+
     def snapshot(self, H: dict[str, pd.DataFrame]):
         t = H["BTC"].index[-1]
         px = {a: float(H[a].close.iloc[-2]) for a in SYMBOL}
+        self.liquidated_at = None
         if self.st["last_bar"] is not None and pd.Timestamp(self.st["last_bar"]) < t:
+            t0 = pd.Timestamp(self.st["last_bar"])
             for a in SYMBOL:
-                if a in self.st["last_px"]:
-                    self.st["equity"] += self.st["q"][a] * (px[a] - self.st["last_px"][a])
-                # 펀딩비: (지난 처리 시각, t] 정산분
-                sr = H[a].settle_rate.dropna()
-                lf = self.st["last_funding"][a]
-                lo = pd.Timestamp(lf) if lf else pd.Timestamp(self.st["pos_hist"][0][0]) if self.st["pos_hist"] else t
-                for T, rate in sr[(sr.index > lo) & (sr.index <= t)].items():
-                    bar = T - pd.Timedelta("1h")
-                    qq = self._q_during(bar, a)
-                    p = H[a].close.get(bar, np.nan)
-                    if qq and not np.isnan(p):
-                        self.st["equity"] -= qq * p * rate
-                    self.st["last_funding"][a] = str(T)
+                self._late_funding(H, a, t0)
+            idx = H["BTC"].index
+            bars = idx[(idx >= t0) & (idx < t)]
+            cols = {a: H[a].reindex(bars) for a in SYMBOL}
+            q, E = self.st["q"], self.st["equity"]
+            prev = {a: self.st["last_px"].get(a, np.nan) for a in SYMBOL}
+            for i, b in enumerate(bars):
+                worst, notional = E, 0.0
+                for a in SYMBOL:
+                    if q[a]:
+                        adv = cols[a].low.iat[i] if q[a] > 0 else cols[a].high.iat[i]
+                        if np.isfinite(adv) and np.isfinite(prev[a]):
+                            worst += q[a] * (adv - prev[a])
+                            notional += abs(q[a]) * adv
+                if notional > 0:
+                    room = (worst - self.mm * notional) / E
+                    mr = self.st.get("min_liq_room")
+                    self.st["min_liq_room"] = room if mr is None else min(mr, room)
+                    if worst <= self.mm * notional:
+                        E, self.liquidated_at = 0.0, b
+                        self.st["q"] = q = {a: 0.0 for a in SYMBOL}
+                        break
+                for a in SYMBOL:
+                    c = cols[a].close.iat[i]
+                    if not np.isfinite(c):
+                        continue                              # 빈 봉: 다음 정상 봉에서 한꺼번에 반영
+                    if np.isfinite(prev[a]):
+                        E += q[a] * (c - prev[a])
+                    prev[a] = c
+                    T = b + pd.Timedelta("1h")
+                    rate = H[a].settle_rate.get(T, np.nan)
+                    lf = self.st["last_funding"][a]
+                    if np.isfinite(rate) and (lf is None or T > pd.Timestamp(lf)):
+                        E -= q[a] * c * rate
+                        self.st["last_funding"][a] = str(T)
+            self.st["equity"] = E
         for a in SYMBOL:
             self.st["last_px"][a] = px[a]
         self.st["last_bar"] = str(t)
@@ -104,11 +160,12 @@ class PaperBroker:
         fee = order.qty * fill_px * self.fee
         self.st["equity"] -= fee + slip
         self.st["q"][order.asset] = order.target_qty
-        return Fill(order.asset, order.side, order.qty, order.ref_price, fill_px, fee, slip, order.reduce_only, True, tag)
+        return Fill(order.asset, order.side, order.qty, order.ref_price, fill_px, fee, slip, order.reduce_only, True,
+                    tag, bar_close=order.bar_close or order.ref_price)
 
     def end_cycle(self, t: pd.Timestamp) -> None:
         self.st["pos_hist"].append([str(t), dict(self.st["q"])])
-        self.st["pos_hist"] = self.st["pos_hist"][-24 * 14:]
+        self.st["pos_hist"] = self.st["pos_hist"][-24 * 14:]     # 소급 펀딩비용. 몇 시간치면 충분
         self.save()
 
 
@@ -160,7 +217,7 @@ class BinanceBroker:
                 r = self.api.query_order(sym, tag)
             except BinanceError as e2:
                 return Fill(order.asset, order.side, order.qty, order.ref_price, 0, 0, 0, order.reduce_only, False,
-                            tag, f"{e} / 조회: {e2}")
+                            tag, f"{e} / 조회: {e2}", bar_close=order.bar_close)
         for _ in range(5):
             if r.get("status") in ("FILLED", "EXPIRED", "CANCELED", "REJECTED"):
                 break
@@ -172,7 +229,7 @@ class BinanceBroker:
         fee = filled * avg * self.fee
         slip = filled * abs(avg - order.ref_price) if avg else 0.0
         return Fill(order.asset, order.side, filled, order.ref_price, avg, fee, slip, order.reduce_only, ok,
-                    str(r.get("orderId", tag)), "" if ok else f"status={r.get('status')}")
+                    str(r.get("orderId", tag)), "" if ok else f"status={r.get('status')}", bar_close=order.bar_close)
 
     def end_cycle(self, t) -> None:
         pass
@@ -181,4 +238,5 @@ class BinanceBroker:
 def fill_to_dict(f: Fill) -> dict:
     d = asdict(f)
     d["slippage_bps"] = round(f.slippage_bps, 2)
+    d["slippage_vs_close_bps"] = round(f.slippage_vs_close_bps, 2)
     return d

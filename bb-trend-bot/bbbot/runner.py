@@ -48,7 +48,8 @@ class Bot:
         if broker is not None:
             self.broker = broker
         elif s.mode == "paper":
-            self.broker = PaperBroker(self.dir / "paper_account.json", s.paper_seed_usdt, self.cfg.taker_fee, self.cfg.slippage)
+            self.broker = PaperBroker(self.dir / "paper_account.json", s.paper_seed_usdt, self.cfg.taker_fee,
+                                      self.cfg.slippage, self.cfg.maint_margin)
         else:
             self.broker = BinanceBroker(FuturesREST(s.trade_url, s.api_key, s.api_secret), s.leverage, self.cfg.taker_fee)
         self.step = dict(self.cfg.qty_step)
@@ -75,7 +76,8 @@ class Bot:
             self.notify.send(f"⚠️ {msg}")
 
     # ------------------------------------------------------------------ 한 주기
-    def run_cycle(self, now: pd.Timestamp | None = None, H: dict | None = None) -> dict:
+    def run_cycle(self, now: pd.Timestamp | None = None, H: dict | None = None, final_attempt: bool = True) -> dict:
+        """final_attempt=False면 데이터 지연 시 알림 없이 'stale'만 반환 (run_forever가 재시도)."""
         now = now or pd.Timestamp.now(tz="UTC").tz_localize(None)
         t = now.floor("1h")
         if self.state.d.get("halted"):
@@ -87,7 +89,10 @@ class Bot:
         for w in warn:
             self._warn(w, notify=False)
         if block:
-            self._warn("데이터 문제로 이번 시간 매매 건너뜀: " + "; ".join(block))
+            if final_attempt:
+                self._warn("데이터 문제로 이번 시간 매매 건너뜀: " + "; ".join(block))
+            else:
+                log.info("데이터 아직 없음, 재시도 예정: %s", "; ".join(block))
             return dict(status="stale", problems=block)
 
         W, parts = bt.target_weights(H, self.cfg)
@@ -100,6 +105,10 @@ class Bot:
 
         E, q, px = self.broker.snapshot(H)
         detail = self._detail(t, H, parts, w, E, q, px)
+
+        if getattr(self.broker, "liquidated_at", None) is not None:      # 페이퍼 계좌 청산
+            self._halt(f"페이퍼 계좌 청산 ({self.broker.liquidated_at}, 봉 안 최악가 기준 유지증거금 미달)")
+            return self._finish(t, E, detail, status="liquidated")
 
         # --- 안전장치 1: 수동 정지/청산 파일 ---
         if (self.dir / "KILL").exists():
@@ -141,6 +150,8 @@ class Bot:
                        f" (한도 {self.s.hard_gross_limit}배), 과대 주문 {[o.asset for o in too_big]}")
             return self._finish(t, E, detail, status="sanity_block")
 
+        for o in orders:                     # 백테스트 체결 기준가(직전 봉 종가)도 같이 기록
+            o.bar_close = float(H[o.asset].close.iloc[-2])
         # 증거금 확보를 위해 줄이는 주문부터
         orders.sort(key=lambda o: not o.reduce_only)
         fills = []
@@ -156,7 +167,8 @@ class Bot:
                 self._warn(f"{o.asset} 슬리피지 {f.slippage_bps:.1f}bp (기준 {self.s.slippage_alert_bps}bp)", notify=True)
 
         if fills:
-            lines = [f"{f.asset} {k} {f.side} {f.qty:g} @ {f.avg_price:,.2f} (슬리피지 {f.slippage_bps:+.1f}bp)"
+            lines = [f"{f.asset} {k} {f.side} {f.qty:g} @ {f.avg_price:,.2f} (체결 {f.slippage_bps:+.1f}bp"
+                     f" / 종가 대비 {f.slippage_vs_close_bps:+.1f}bp)"
                      + ("" if f.ok else " ❌실패") for f, k in fills]
             tq = " / ".join(f"{d.asset} {d.target_qty:+g}" for d in decisions)
             self.notify.send(f"🕐 {t:%m-%d %H}시 UTC 주문\n" + "\n".join(lines) + f"\n목표 수량: {tq}\n잔고 {E:,.1f} USDT")
@@ -168,7 +180,7 @@ class Bot:
                     self._warn(f"{d.asset} 주문 후 포지션 {q2[d.asset]} != 목표 {d.target_qty}")
             detail["after_qty"] = q2
         detail["fills"] = [dict(asset=f.asset, side=f.side, qty=f.qty, avg=f.avg_price, bps=round(f.slippage_bps, 2),
-                                ok=f.ok) for f, _ in fills]
+                                close_bps=round(f.slippage_vs_close_bps, 2), ok=f.ok) for f, _ in fills]
         return self._finish(t, E, detail, status="ok")
 
     # ------------------------------------------------------------------ 보조
@@ -220,33 +232,46 @@ class Bot:
                          f"{detail.get('account_dd', 0):.1%} · 24h 주문 {n}회")
 
     # ------------------------------------------------------------------ 루프
+    def _tick(self, now: pd.Timestamp) -> pd.Timestamp:
+        """한 주기를 돌리고 다음 실행 시각을 반환.
+
+        - 데이터 지연(stale): 정각 후 stale_retry_minutes(10분)까지 stale_retry_sec(30초) 간격으로 재시도,
+          마지막 시도에서도 없을 때만 알림 → 그 시간 건너뜀
+        - 오류: 3분 뒤 재시도 2번, 그 뒤로는 다음 정각
+        """
+        retry = pd.Timedelta(seconds=self.s.stale_retry_sec)
+        deadline = now.floor("1h") + pd.Timedelta(minutes=self.s.stale_retry_minutes)
+        final = now + retry > deadline
+        try:
+            res = self.run_cycle(now, final_attempt=final)
+            log.info("주기 완료 %s: %s", now.floor("1h"), res.get("status"))
+            self._errors = 0
+            if res.get("status") == "stale" and not final:
+                return now + retry
+        except Exception as e:  # noqa: BLE001
+            self._errors = getattr(self, "_errors", 0) + 1
+            log.exception("주기 오류")
+            self.journal.event("ERROR", repr(e))
+            if self._errors in (1, 3) or self._errors % 12 == 0:
+                self.notify.send(f"❗ 주기 오류 {self._errors}회 연속: {e!r}"[:500])
+            if self._errors < 3:
+                return now + pd.Timedelta(minutes=3)
+        return now.floor("1h") + pd.Timedelta("1h") + pd.Timedelta(seconds=self.s.cycle_delay_sec)
+
     def run_forever(self) -> None:
         signal.signal(signal.SIGTERM, lambda *_: setattr(self, "_stop", True))
         signal.signal(signal.SIGINT, lambda *_: setattr(self, "_stop", True))
         self.setup()
-        self.notify.send(f"▶️ 시작 (모드 {self.s.mode}, 레버리지 {self.s.leverage}배, 계좌 DD 차단 "
-                         f"{self.s.account_max_dd:.0%})")
-        errors = 0
+        dd = f"−{self.s.account_max_dd:.0%}" if self.s.account_max_dd > 0 else "꺼짐"
+        self.notify.send(f"▶️ 시작 (모드 {self.s.mode}, 레버리지 {self.s.leverage}배, 계좌 DD 차단 {dd})")
+        self._errors = 0
         next_run = pd.Timestamp.now(tz="UTC").tz_localize(None)          # 켜지자마자 한 번 맞춤
         while not self._stop:
             now = pd.Timestamp.now(tz="UTC").tz_localize(None)
             if now < next_run:
                 time.sleep(min(5.0, (next_run - now).total_seconds()))
                 continue
-            try:
-                res = self.run_cycle(now)
-                log.info("주기 완료 %s: %s", now.floor("1h"), res.get("status"))
-                errors = 0
-            except Exception as e:  # noqa: BLE001
-                errors += 1
-                log.exception("주기 오류")
-                self.journal.event("ERROR", repr(e))
-                if errors in (1, 3) or errors % 12 == 0:
-                    self.notify.send(f"❗ 주기 오류 {errors}회 연속: {e!r}"[:500])
-                if errors < 3:                                            # 일시 오류는 몇 분 뒤 재시도
-                    next_run = now + pd.Timedelta(minutes=3)
-                    continue
-            next_run = now.floor("1h") + pd.Timedelta("1h") + pd.Timedelta(seconds=self.s.cycle_delay_sec)
+            next_run = self._tick(now)
         self.notify.send("⏹️ 종료")
 
 

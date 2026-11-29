@@ -91,6 +91,13 @@ def main() -> None:
         print("모드:", s.mode, "| 정지:", bot.state.d.get("halted"), "| 최고 잔고:", bot.state.d.get("peak_equity"))
         hb = s.data_dir / "heartbeat"
         print("마지막 하트비트:", hb.read_text() if hb.exists() else "없음")
+        since = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=30)).isoformat()
+        rows = bot.journal.slippage_summary(since)
+        if rows:
+            print("최근 30일 슬리피지 (bp, +면 불리 / 백테스트 가정 +0.5bp):")
+            for asset, n, ex, cl, clw in rows:
+                print(f"  {asset}: {n}건 | 체결(주문 직전가 대비) {ex:+.2f} | 직전 종가 대비 {cl:+.2f}"
+                      f" (금액 가중 {clw:+.2f})")
         for bar, eq, det in bot.journal.last_cycles(12):
             d = json.loads(det)
             print(bar, f"잔고 {eq:,.1f}", d.get("status"), "비중", d.get("weights"), "수량", d.get("qty"))

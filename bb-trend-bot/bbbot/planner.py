@@ -24,7 +24,8 @@ class Order:
     reduce_only: bool
     target_qty: float
     current_qty: float
-    ref_price: float
+    ref_price: float          # 주문 직전 현재가 (수량 계산·체결 슬리피지 기준)
+    bar_close: float = 0.0    # 직전 봉 종가 (백테스트의 체결 기준가)
 
     @property
     def notional(self) -> float:
