@@ -1,0 +1,22 @@
+# 도커 없이 systemd로 돌릴 때: /etc/systemd/system/bbbot.service 로 복사
+#   sudo systemctl daemon-reload && sudo systemctl enable --now bbbot
+#   journalctl -u bbbot -f
+[Unit]
+Description=BB trend+breakout Binance futures bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bot
+WorkingDirectory=/opt/bb-trend-bot
+EnvironmentFile=/opt/bb-trend-bot/.env
+ExecStart=/opt/bb-trend-bot/.venv/bin/python -m bbbot run
+Restart=always
+RestartSec=30
+# 정상 종료 신호(SIGTERM)를 받으면 현재 주기를 마치고 끝남
+KillSignal=SIGTERM
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target
