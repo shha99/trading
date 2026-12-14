@@ -189,6 +189,48 @@ table.tbl{width:100%;border-collapse:collapse}
 .toast.err i{background:var(--red)}.toast.warn i{background:var(--amber)}
 @keyframes tin{from{transform:translateY(8px);opacity:0}}
 kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--border2);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--muted)}
+.live{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--border2);background:var(--panel);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.live .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.live.off .pulse{background:var(--faint);animation:none}
+.live b{color:var(--text);font-weight:600;letter-spacing:.04em}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,207,142,.55)}70%{box-shadow:0 0 0 8px rgba(62,207,142,0)}100%{box-shadow:0 0 0 0 rgba(62,207,142,0)}}
+.strip{display:flex;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;background:var(--panel);margin-bottom:16px;overflow:hidden}
+.strip>div{padding:10px 18px;border-right:1px solid var(--border);display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.strip>div.grow{flex:1;justify-content:flex-end;border-right:none;align-items:center}
+.strip .k{color:var(--muted);font-size:12.5px}.strip .v{font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:1200px){.live-grid{grid-template-columns:1fr}}
+.tbl tr.grp td{background:var(--panel2);font-weight:600;font-size:12.5px;padding:8px 14px}
+.tbl tr.grp td .sub-t{font-weight:400;margin-left:8px}
+.tbl tr.fresh td{background:var(--accent-bg)}
+.tbl tr.flash td{animation:flash 2.6s ease-out}
+@keyframes flash{0%{background:rgba(139,92,246,.5)}100%{background:transparent}}
+.tag-new{font-size:10.5px;font-weight:600;color:var(--accent2);background:var(--accent-bg);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.rail{position:sticky;top:0}
+.feed{list-style:none;margin:0;padding:0;max-height:calc(100vh - 230px);overflow:auto}
+.feed.full{max-height:none}
+.feed>li{padding:12px 16px;border-bottom:1px solid var(--border)}
+.feed>li:last-child{border-bottom:none}
+.feed .fh{display:flex;align-items:center;gap:8px}
+.src{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.src.auto{color:var(--accent2);background:var(--accent-bg);border-color:transparent}
+.src.undo{color:var(--amber);background:var(--amber-bg);border-color:transparent}
+.feed .fn{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.feed .tm{font-size:11.5px;color:var(--faint);font-family:var(--mono);white-space:nowrap}
+.feed .ch{margin:6px 0 0;padding:0;list-style:none;font-size:12px}
+.feed .ch li{display:grid;grid-template-columns:minmax(0,1fr);padding:3px 0;color:var(--muted)}
+.feed .ch li>span.num{text-align:right;font-size:12px}
+.feed .ch li>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed .more{font-size:11.5px;color:var(--faint);margin-top:6px;display:flex;justify-content:space-between;gap:8px}
+.feed .more a{cursor:pointer}
+.dep-ic{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--green-bg);color:var(--green);font-size:10.5px;font-weight:700;margin-right:7px;vertical-align:-4px}
+.toast .btn{margin-left:auto;flex:none}
+.wchip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+.wchip svg{width:15px;height:15px}
+#live-tbl td{white-space:nowrap}
+#live-tbl .sub-t{max-width:240px;overflow:hidden;text-overflow:ellipsis}
+#live-tbl td.num .sub-t{max-width:none;font-size:11.5px}
+.wchip.on{color:var(--green)}.wchip.warn{color:var(--amber)}
 </style>
 </head>
 <body>
@@ -196,7 +238,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--border2);borde
   <aside class="side">
     <div class="ws">
       <div class="ws-logo">C</div>
-      <div><div class="ws-name">담보관리 포털</div><div class="ws-sub">Collateral Management</div></div>
+      <div><div class="ws-name">담보관리 포털</div><div class="ws-sub">Live Collateral Book</div></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="side-foot" id="side-foot"></div>
@@ -205,8 +247,9 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--border2);borde
     <header class="top">
       <div class="crumb" id="crumb"></div>
       <div class="top-actions">
+        <span id="top-live"></span>
         <button class="btn icon-btn btn-ghost" data-act="theme" title="테마 전환"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-        <button class="btn btn-primary" data-act="pick-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>양식 업로드</button>
+        <button class="btn btn-primary" data-act="pick-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>양식 넣기</button>
       </div>
     </header>
     <div class="content"><div class="wrap" id="view"></div></div>
@@ -215,56 +258,78 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--border2);borde
 <div id="modal-root"></div>
 <div id="toasts"></div>
 <input type="file" id="file-input" accept=".xlsx,.xlsm,.csv,.tsv,.txt,.xls,.htm,.html" multiple hidden>
-
 <script>
 'use strict';
 /* =====================================================================
-   담보관리 포털 — 단일 HTML, 외부 라이브러리/네트워크 사용 없음
-   - 수량 계산은 BigInt 고정소수점(소수 6자리)으로 수행 → 부동소수 오차 없음
-   - 데이터는 이 브라우저의 localStorage에만 저장 (JSON 백업/복원 지원)
+   담보관리 포털 (Live Collateral Book) — 단일 HTML, 외부 라이브러리/네트워크 사용 없음
+   - 지금 보유 중인 담보 포지션을 양식이 들어올 때마다 즉시 갱신
+   - 한 번 확인한 양식은 머리글 구성을 기억 → 이후 드롭/붙여넣기/폴더 감시로 자동 반영
+   - 수량은 BigInt 고정소수점(소수 6자리) → 부동소수 오차 없음
+   - 데이터는 이 브라우저(localStorage)에만 저장, JSON 백업/복원 지원
    ===================================================================== */
 const STORE_KEY = 'collateral-portal-v1';
 const DEC = 6, SCALE = 1000000n;
 const MAX_DATE = '9999-12-31';
 
 const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const fmtDT = iso => { const d = new Date(iso); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fmtDT = iso => { const d = new Date(iso); return ymd(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fmtWhen = iso => { if (!iso) return '-'; const d = new Date(iso); return ymd(d) === today() ? pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) : fmtDT(iso); };
+const ago = iso => { if (!iso) return '-'; const s = (Date.now() - new Date(iso)) / 1000; if (s < 45) return '방금'; if (s < 3600) return Math.round(s / 60) + '분 전'; if (s < 86400) return Math.round(s / 3600) + '시간 전'; return fmtDT(iso); };
 const normH = h => String(h ?? '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/[\s_\-./·:+*#]/g, '');
 const cleanCell = v => String(v ?? '').replace(/^="(.*)"$/, '$1').replace(/ /g, ' ').trim();
 const TOTAL_WORDS = new Set(['합계', '소계', '총계', '누계', '합', '계', 'total', 'subtotal', 'grandtotal', 'sum']);
 
-const DEFAULT_PLUS = ['입고','담보입고','수령','담보수령','대체입고','이전입고','이관입고','설정','담보설정','추가설정','추가입고','증가','차입','in','receive','rcv'];
-const DEFAULT_MINUS = ['출고','담보출고','인출','제공','담보제공','대체출고','이전출고','이관출고','해지','담보해지','반환','감소','상환','out','deliver','dlv'];
+const DEFAULT_PLUS = ['입고','담보입고','수령','담보수령','대체입고','이전입고','이관입고','설정','담보설정','추가설정','추가입고','증가','차입','입금','예치','신규','in','receive','rcv'];
+const DEFAULT_MINUS = ['출고','담보출고','인출','제공','담보제공','대체출고','이전출고','이관출고','해지','담보해지','반환','감소','상환','출금','만기','out','deliver','dlv'];
+const DEFAULT_DEPOSIT = ['예금','예치금','현금','증거금','cash','deposit','mmda'];
 
 const FIELDS = [
   {key:'date', label:'일자', syn:['일자','거래일자','거래일','기준일','기준일자','결제일','결제일자','처리일','처리일자','입출고일','입출고일자','date','tradedate','valuedate','asof','asofdate']},
-  {key:'type', label:'구분 (입고/출고)', syn:['구분','거래구분','입출고구분','유형','거래유형','거래종류','처리구분','적요','type','txntype','transactiontype','direction']},
+  {key:'type', label:'구분 (입고/출고)', syn:['구분','거래구분','입출고구분','유형','거래유형','거래종류','처리구분','입출금구분','적요','type','txntype','transactiontype','direction']},
   {key:'account', label:'계좌 / 상대방', syn:['계좌','계좌번호','계좌명','거래상대방','상대방','상대기관','기관','기관명','보관기관','예탁기관','account','accountno','counterparty','cpty']},
+  {key:'cls', label:'상품구분', syn:['상품구분','자산구분','담보종류','담보구분','자산종류','상품종류','상품유형','증권구분','assetclass','producttype','class','category']},
   {key:'code', label:'종목코드', syn:['종목코드','코드','표준코드','단축코드','isin','isincode','code','ticker','securityid','securitycode']},
   {key:'name', label:'종목명', syn:['종목명','자산명','종목','증권명','name','securityname','description']},
-  {key:'cls', label:'자산구분', syn:['자산구분','담보종류','담보구분','자산종류','상품구분','증권구분','assetclass','class','category']},
-  {key:'qty', label:'수량', syn:['수량','보유수량','잔고수량','잔량','잔고','담보수량','거래수량','액면','액면금액','액면수량','quantity','qty','balance','position','nominal']},
-  {key:'inQty', label:'입고수량 (별도 열)', syn:['입고수량','입고량','수령수량','증가수량','inqty','receiveqty']},
-  {key:'outQty', label:'출고수량 (별도 열)', syn:['출고수량','출고량','인출수량','제공수량','감소수량','outqty','deliverqty']},
+  {key:'qty', label:'수량 / 금액', syn:['수량','보유수량','잔고수량','잔량','잔고','담보수량','거래수량','액면','액면금액','액면수량','금액','잔액','예금잔액','예치금액','원금','quantity','qty','balance','position','nominal','amount']},
+  {key:'inQty', label:'입고수량 (별도 열)', syn:['입고수량','입고량','수령수량','증가수량','입금액','inqty','receiveqty']},
+  {key:'outQty', label:'출고수량 (별도 열)', syn:['출고수량','출고량','인출수량','제공수량','감소수량','출금액','outqty','deliverqty']},
+  {key:'ccy', label:'통화', syn:['통화','통화코드','currency','ccy']},
   {key:'ref', label:'참조번호', syn:['참조번호','거래번호','관리번호','전표번호','일련번호','ref','reference','txnid','tradeid']},
   {key:'memo', label:'비고', syn:['비고','메모','설명','remark','remarks','memo','note']},
 ];
 
 /* ------------------------------ 저장소 ------------------------------ */
-function blankState() { return {version:1, seq:0, batches:[], movements:[], snapshots:[], settings:{plus:DEFAULT_PLUS.slice(), minus:DEFAULT_MINUS.slice(), theme:'dark'}}; }
+function blankState() {
+  return {version:2, seq:0, batches:[], movements:[], snapshots:[], templates:{}, seenFiles:{}, inbox:[],
+    settings:{plus:DEFAULT_PLUS.slice(), minus:DEFAULT_MINUS.slice(), deposit:DEFAULT_DEPOSIT.slice(), theme:'dark', pollSec:10}};
+}
+function normalizeState(s) {
+  const b = blankState();
+  s = s && typeof s === 'object' ? s : b;
+  for (const k of ['batches', 'movements', 'snapshots', 'inbox']) if (!Array.isArray(s[k])) s[k] = [];
+  for (const k of ['templates', 'seenFiles']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+  s.seq = s.seq || 0;
+  s.settings = Object.assign(b.settings, s.settings || {});
+  return s;
+}
 let S;
-try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || blankState(); } catch (e) { S = blankState(); }
-S.settings = Object.assign(blankState().settings, S.settings || {});
+try { S = normalizeState(JSON.parse(localStorage.getItem(STORE_KEY))); } catch (e) { S = blankState(); }
 function save() {
   invalidate();
+  const seen = Object.entries(S.seenFiles);
+  if (seen.length > 3000) S.seenFiles = Object.fromEntries(seen.sort((a, b) => b[1] - a[1]).slice(0, 2000));
   try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); return true; }
   catch (e) { toast('브라우저 저장공간이 부족해 저장하지 못했습니다. 설정 › 백업 후 오래된 업로드를 정리해 주세요.', 'err'); return false; }
 }
 function storageBytes() { try { return (localStorage.getItem(STORE_KEY) || '').length * 2; } catch (e) { return 0; } }
+const isDeposit = cls => { const n = normH(cls); return !!n && S.settings.deposit.map(normH).filter(Boolean).some(k => n.includes(k)); };
 
 /* --------------------------- 수량/날짜 파싱 --------------------------- */
 // 문자열/숫자 → BigInt(×10^6). 천단위 콤마, (1,000) / 1,000- / △1,000 음수표기, 단위문자 처리.
@@ -469,6 +534,7 @@ async function readFileToSheets(file) {
   return [{name: file.name, rows: parseDelimited(text)}];
 }
 
+
 /* -------------------------- 양식 해석/매핑 -------------------------- */
 function autoMap(headers) {
   const map = {}; FIELDS.forEach(f => map[f.key] = -1);
@@ -489,20 +555,18 @@ function autoMap(headers) {
 function detectHeaderRow(rows) {
   let best = 0, bs = 0;
   for (let i = 0; i < Math.min(rows.length, 25); i++) {
-    const m = autoMap((rows[i] || []).map(cleanCell));
-    const sc = Object.values(m).filter(x => x >= 0).length;
+    const sc = Object.values(autoMap((rows[i] || []).map(cleanCell))).filter(x => x >= 0).length;
     if (sc > bs) { bs = sc; best = i; }
   }
   return best;
 }
 function guessKind(map, fileName) {
-  if (map.inQty >= 0 || map.outQty >= 0) return 'movement';
-  if (map.type >= 0) return 'movement';
-  if (/잔고|보유|현황|snapshot|balance|position/i.test(fileName || '')) return 'snapshot';
+  if (map.inQty >= 0 || map.outQty >= 0 || map.type >= 0) return 'movement';
   return 'snapshot';
 }
-function newImport(fileName, sheets) {
-  const imp = {fileName, sheets, sheetIdx:0, kind:'movement', snapDate:today(), full:true, defaultAccount:'', defaultDate:'', padCode:true, skipDup:true, tab:'preview'};
+function newImport(fileName, sheets, source) {
+  const imp = {fileName, sheets, source: source || 'upload', sheetIdx:0, kind:'movement', snapDate:today(), cut:'time', full:true,
+    defaultAccount:'', defaultDate:'', padCode:true, skipDup:true, remember:true, tab:'preview'};
   setSheet(imp, 0);
   return imp;
 }
@@ -511,20 +575,21 @@ function setSheet(imp, i) {
   const rows = imp.sheets[i].rows;
   imp.headerRow = detectHeaderRow(rows);
   imp.map = autoMap((rows[imp.headerRow] || []).map(cleanCell));
-  imp.kind = guessKind(imp.map, imp.fileName + ' ' + imp.sheets[i].name);
+  imp.kind = guessKind(imp.map);
   const dm = /(20\d{2})[-._]?(\d{2})[-._]?(\d{2})/.exec(imp.fileName || '');
   if (dm) { const d = mkDate(+dm[1], +dm[2], +dm[3]); if (d) imp.snapDate = d; }
+  imp.cut = imp.snapDate === today() ? 'time' : 'eod';
 }
-function existingFpCounts(excludeBatch) {
-  const c = new Map();
-  S.movements.forEach(m => { if (m.b === excludeBatch) return; const fp = mvFp(m); c.set(fp, (c.get(fp) || 0) + 1); });
-  return c;
+function missingFields(imp) {
+  const M = imp.map, mv = imp.kind === 'movement', miss = [];
+  if (!(mv && (M.inQty >= 0 || M.outQty >= 0)) && M.qty < 0) miss.push('qty');
+  if (M.code < 0 && M.name < 0 && M.cls < 0) miss.push('code');
+  return miss;
 }
 const mvFp = m => [m.date, m.account, m.code, m.q, m.ref || ''].join('\u0001');
-
 function buildRecords(imp) {
   const rows = imp.sheets[imp.sheetIdx].rows, M = imp.map;
-  const recs = [], errs = [], notes = {empty:0, total:0, zero:0, dup:0, merged:0, abs:0};
+  const recs = [], errs = [], notes = {empty:0, total:0, zero:0, dup:0, merged:0, abs:0, dep:0};
   const get = (r, k) => M[k] >= 0 ? cleanCell(r[M[k]]) : '';
   const useInOut = M.inQty >= 0 || M.outQty >= 0;
   for (let i = imp.headerRow + 1; i < rows.length; i++) {
@@ -535,14 +600,16 @@ function buildRecords(imp) {
     const dRaw = get(r, 'date');
     let date = dRaw ? parseDate(dRaw) : null;
     if (dRaw && !date) e.push(`날짜 형식 오류 '${dRaw}'`);
-    if (!dRaw) date = imp.kind === 'snapshot' ? imp.snapDate : (imp.defaultDate || null);
-    if (!date && !e.length) e.push('날짜 없음');
+    if (!dRaw) date = imp.kind === 'snapshot' ? imp.snapDate : (imp.defaultDate || today());
     const account = get(r, 'account') || imp.defaultAccount.trim() || '기본계좌';
-    let code = get(r, 'code'); const name = get(r, 'name');
+    const cls = get(r, 'cls'), ccy = get(r, 'ccy').toUpperCase();
+    let code = get(r, 'code'), name = get(r, 'name');
+    const dep = isDeposit(cls);
+    if (dep && !code && !name) { code = cls + (ccy ? '·' + ccy : ''); name = cls; notes.dep++; }
     if (!code && name) code = name;
-    if (code && imp.padCode && /^\d{1,5}$/.test(code)) code = code.padStart(6, '0');
+    if (code && !dep && imp.padCode && /^\d{1,5}$/.test(code)) code = code.padStart(6, '0');
     code = code.toUpperCase();
-    if (!code) e.push('종목코드/종목명 없음');
+    if (!code) e.push(cls ? `종목코드/종목명 없음 (상품구분 '${cls}'이(가) 예금이면 설정 › 예금 키워드에 추가)` : '종목코드/종목명 없음');
     let q = null, type = get(r, 'type');
     if (imp.kind === 'movement') {
       if (useInOut) {
@@ -566,11 +633,11 @@ function buildRecords(imp) {
     }
     if (e.length) { errs.push({row:rowNo, msg:e.join(', '), raw:r.map(cleanCell).filter(Boolean).join(' | ').slice(0, 160)}); continue; }
     if (imp.kind === 'movement' && q === 0n) { notes.zero++; continue; }
-    recs.push({row:rowNo, date, type, account, code, name: name !== code ? name : (name || ''), cls:get(r, 'cls'), q, ref:get(r, 'ref'), memo:get(r, 'memo')});
+    recs.push({row:rowNo, date, type, account, code, name: name !== code ? name : (dep ? name : ''), cls, ccy, dep, q, ref:get(r, 'ref'), memo:get(r, 'memo')});
   }
   let snapAgg = null;
   if (imp.kind === 'movement' && imp.skipDup) {
-    const cnt = existingFpCounts(null);
+    const cnt = new Map(); S.movements.forEach(m => { const fp = mvFp(m); cnt.set(fp, (cnt.get(fp) || 0) + 1); });
     recs.forEach(x => { const fp = mvFp({...x, q:x.q.toString()}); const n = cnt.get(fp) || 0; if (n > 0) { x.dup = true; cnt.set(fp, n - 1); notes.dup++; } });
   }
   if (imp.kind === 'snapshot') {
@@ -584,43 +651,118 @@ function buildRecords(imp) {
   }
   return {recs, errs, notes, snapAgg};
 }
+const validCount = (imp, built) => imp.kind === 'movement' ? built.recs.filter(r => !r.dup).length : built.snapAgg.size;
 
 function commitImport(imp, built) {
-  const b = {id:uid(), seq:++S.seq, kind:imp.kind, fileName:imp.fileName, sheet:imp.sheets[imp.sheetIdx].name, importedAt:new Date().toISOString(),
-    rows:0, errorCount:built.errs.length, errors:built.errs.slice(0, 300), notes:built.notes, full:imp.kind === 'snapshot' && imp.full, cover:{}};
+  const b = {id:uid(), seq:++S.seq, kind:imp.kind, source:imp.source, fileName:imp.fileName, sheet:imp.sheets[imp.sheetIdx].name, importedAt:new Date().toISOString(),
+    rows:0, errorCount:built.errs.length, errors:built.errs.slice(0, 300), notes:built.notes, full:imp.kind === 'snapshot' && imp.full, cut:imp.cut, cover:{}};
   if (imp.kind === 'movement') {
-    built.recs.forEach(x => { if (x.dup) return; S.movements.push({id:uid(), b:b.id, seq:b.seq, row:x.row, date:x.date, type:x.type, account:x.account, code:x.code, name:x.name, cls:x.cls, q:x.q.toString(), ref:x.ref, memo:x.memo}); b.rows++; });
+    built.recs.forEach(x => { if (x.dup) return; S.movements.push({id:uid(), b:b.id, seq:b.seq, row:x.row, date:x.date, type:x.type, account:x.account, code:x.code, name:x.name, cls:x.cls, ccy:x.ccy, dep:x.dep, q:x.q.toString(), ref:x.ref, memo:x.memo}); b.rows++; });
   } else {
     built.snapAgg.forEach(x => {
-      S.snapshots.push({id:uid(), b:b.id, seq:b.seq, row:x.row, date:x.date, account:x.account, code:x.code, name:x.name, cls:x.cls, q:x.q.toString(), lines:x.lines});
+      S.snapshots.push({id:uid(), b:b.id, seq:b.seq, row:x.row, date:x.date, account:x.account, code:x.code, name:x.name, cls:x.cls, ccy:x.ccy, dep:x.dep, q:x.q.toString(), lines:x.lines});
       b.rows++;
-      (b.cover[x.date] = b.cover[x.date] || []).includes(x.account) || b.cover[x.date].push(x.account);
+      const c = b.cover[x.date] = b.cover[x.date] || []; if (!c.includes(x.account)) c.push(x.account);
     });
   }
   S.batches.push(b);
   return b;
 }
 
+/* ----------------------------- 양식 기억 ----------------------------- */
+const sigOf = r => (r || []).map(c => normH(cleanCell(c))).filter(Boolean).join('|');
+function saveTemplate(imp) {
+  const hdr = (imp.sheets[imp.sheetIdx].rows[imp.headerRow] || []).map(cleanCell);
+  const sig = sigOf(hdr); if (!sig.includes('|')) return;
+  const map = {}; FIELDS.forEach(f => { const i = imp.map[f.key]; if (i >= 0 && normH(hdr[i])) map[f.key] = normH(hdr[i]); });
+  const old = S.templates[sig];
+  S.templates[sig] = {sig, name:imp.fileName, kind:imp.kind, map, full:imp.full, cut:imp.cut, padCode:imp.padCode, defaultAccount:imp.defaultAccount,
+    headers:hdr.filter(Boolean), created:old ? old.created : new Date().toISOString(), uses:(old ? old.uses : 0) + 1, lastUsed:new Date().toISOString()};
+}
+function findTemplate(sheets) {
+  for (let si = 0; si < sheets.length; si++) {
+    const rows = sheets[si].rows;
+    for (let i = 0; i < Math.min(rows.length, 25); i++) { const sig = sigOf(rows[i]); if (sig.includes('|') && S.templates[sig]) return {si, hr:i, t:S.templates[sig]}; }
+  }
+  return null;
+}
+function applyTemplate(imp, f) {
+  imp.sheetIdx = f.si; imp.headerRow = f.hr;
+  const hdr = (imp.sheets[f.si].rows[f.hr] || []).map(c => normH(cleanCell(c)));
+  imp.map = {}; FIELDS.forEach(x => { const h = f.t.map[x.key]; imp.map[x.key] = h ? hdr.indexOf(h) : -1; });
+  imp.kind = f.t.kind; imp.full = f.t.full; imp.padCode = f.t.padCode !== false; imp.defaultAccount = f.t.defaultAccount || '';
+  imp.cut = imp.snapDate === today() ? (f.t.cut || 'time') : 'eod';
+  imp.template = f.t.sig;
+}
+// 양식 투입의 단일 진입점: 기억된 양식이면 즉시 반영, 아니면 확인 창(폴더 감시는 '확인 필요'함으로)
+function ingest(fileName, sheets, source, inboxKey) {
+  const imp = newImport(fileName, sheets, source); imp.inboxKey = inboxKey;
+  const f = findTemplate(sheets);
+  if (f) {
+    applyTemplate(imp, f);
+    const built = buildRecords(imp);
+    if (!missingFields(imp).length) {
+      if (validCount(imp, built) > 0) { finalizeCommit(imp, built, true); return 'auto'; }
+      if (!built.errs.length) { toast(`${fileName}: 새로 반영할 내용이 없습니다 (모두 이미 반영됨)`, 'warn'); if (inboxKey) { S.inbox = S.inbox.filter(x => x.key !== inboxKey); save(); render(); } return 'none'; }
+    }
+  }
+  if (source === 'folder' && !inboxKey) return 'inbox';
+  IMP = imp; renderImport(); return 'dialog';
+}
+function finalizeCommit(imp, built, auto) {
+  const pre = liveMap();
+  const b = commitImport(imp, built); b.auto = !!auto;
+  if (imp.remember || auto) saveTemplate(imp);
+  if (imp.inboxKey) S.inbox = S.inbox.filter(x => x.key !== imp.inboxKey);
+  invalidate();
+  const ch = diffMaps(pre, liveMap()); b.changes = ch.slice(0, 400); b.changeCount = ch.length;
+  if (!save()) {
+    S.movements = S.movements.filter(m => m.b !== b.id); S.snapshots = S.snapshots.filter(m => m.b !== b.id); S.batches = S.batches.filter(x => x !== b); invalidate(); return null;
+  }
+  UI.flash = new Set(ch.map(c => c.k));
+  const v = validation();
+  toast(`${auto ? '자동 반영' : '반영'} · ${b.fileName} — ${b.rows.toLocaleString()}${imp.kind === 'snapshot' ? '개 잔고' : '건'}, 포지션 ${ch.length}개 변경${built.errs.length ? ` · 오류 ${built.errs.length}행 제외` : ''}${v.mism.length ? ` · 대사 불일치 ${v.mism.length}건` : ''}`,
+    built.errs.length || v.mism.length ? 'warn' : 'ok', {label:'되돌리기', fn:() => undoBatch(b.id, true)});
+  render();
+  return b;
+}
+function undoBatch(id, quick) {
+  const b = S.batches.find(x => x.id === id); if (!b) return;
+  if (b.kind === 'undo') { S.batches = S.batches.filter(x => x !== b); save(); render(); return; }
+  if (!quick && !confirm(`'${b.fileName}' 반영분(${b.rows}건)을 되돌릴까요?\n이 업로드로 들어온 내역이 모두 삭제됩니다.`)) return;
+  const pre = liveMap();
+  S.movements = S.movements.filter(m => m.b !== b.id); S.snapshots = S.snapshots.filter(m => m.b !== b.id); S.batches = S.batches.filter(x => x !== b);
+  invalidate();
+  const ch = diffMaps(pre, liveMap());
+  S.batches.push({id:uid(), seq:++S.seq, kind:'undo', source:'undo', fileName:b.fileName, importedAt:new Date().toISOString(), rows:0, errorCount:0, errors:[], changes:ch.slice(0, 400), changeCount:ch.length});
+  save(); UI.flash = new Set(ch.map(c => c.k));
+  toast(`되돌렸습니다 · ${b.fileName} (포지션 ${ch.length}개 변경)`); render();
+}
+
 /* ---------------------------- 계산 엔진 ---------------------------- */
-let IDX = null;
+// 잔고(스냅샷) cut: 'eod' = 해당일 장마감 잔고(같은 날 거래 포함) / 'time' = 업로드 시점 잔고(이후 업로드된 같은 날 거래는 추가 반영)
+let IDX = null, VCACHE = null;
 const invalidate = () => { IDX = null; };
 const KEY = (a, c) => a + '\u0001' + c;
 function idx() {
   if (IDX) return IDX;
   const keys = new Map(), bmap = new Map(S.batches.map(b => [b.id, b]));
-  const ensure = (a, c) => { const k = KEY(a, c); let e = keys.get(k); if (!e) { e = {key:k, account:a, code:c, name:'', cls:'', movs:[], snaps:null}; keys.set(k, e); } return e; };
-  const src = (bid, row) => { const b = bmap.get(bid); return b ? (b.kind === 'manual' ? '수기 입력' : b.fileName + (row ? ':' + row + '행' : '')) : ''; };
-  S.movements.forEach(m => { const e = ensure(m.account, m.code); e.movs.push({date:m.date, seq:m.seq, row:m.row, q:BigInt(m.q), type:m.type, ref:m.ref, memo:m.memo, id:m.id, src:src(m.b, m.row)}); if (m.name) e.name = m.name; if (m.cls) e.cls = m.cls; });
+  const ensure = (a, c) => { const k = KEY(a, c); let e = keys.get(k); if (!e) { e = {key:k, account:a, code:c, name:'', cls:'', ccy:'', dep:false, movs:[], snaps:null}; keys.set(k, e); } return e; };
+  const meta = (e, x) => { if (x.name) e.name = x.name; if (x.cls) e.cls = x.cls; if (x.ccy) e.ccy = x.ccy; if (x.dep) e.dep = true; };
+  const src = (bid, row) => { const b = bmap.get(bid); return b ? (b.source === 'manual' ? '수기 입력' : b.fileName + (row ? ':' + row + '행' : '')) : ''; };
+  S.movements.forEach(m => { const e = ensure(m.account, m.code); e.movs.push({date:m.date, seq:m.seq, row:m.row, q:BigInt(m.q), type:m.type, ref:m.ref, memo:m.memo, id:m.id, src:src(m.b, m.row)}); meta(e, m); });
   const groups = new Map();
   S.snapshots.forEach(s => {
-    const e = ensure(s.account, s.code); if (s.name) e.name = s.name; if (s.cls) e.cls = s.cls;
+    const e = ensure(s.account, s.code); meta(e, s);
     const gk = s.b + '\u0001' + s.date; let g = groups.get(gk);
-    if (!g) { const b = bmap.get(s.b); g = {date:s.date, seq:s.seq, full:!!(b && b.full), accounts:new Set(), map:new Map(), src:b ? b.fileName : ''}; groups.set(gk, g); }
+    if (!g) { const b = bmap.get(s.b) || {}; g = {date:s.date, seq:s.seq, cut:b.cut || 'eod', full:!!b.full, accounts:new Set(), map:new Map(), src:b.fileName || ''}; groups.set(gk, g); }
     g.accounts.add(s.account); g.map.set(KEY(s.account, s.code), BigInt(s.q));
   });
-  keys.forEach(e => e.movs.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.seq - b.seq || a.row - b.row)));
-  const gl = [...groups.values()].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.seq - b.seq);
-  IDX = {keys, groups:gl, bmap};
+  keys.forEach(e => { if (!e.dep && isDeposit(e.cls)) e.dep = true; e.movs.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.seq - b.seq || a.row - b.row)); });
+  const gl = [...groups.values()].sort((a, b) => { if (a.date !== b.date) return a.date < b.date ? -1 : 1; const oa = a.cut === 'time' ? a.seq : Infinity, ob = b.cut === 'time' ? b.seq : Infinity; return oa !== ob ? (oa < ob ? -1 : 1) : a.seq - b.seq; });
+  const lastAt = new Map();
+  S.batches.forEach(b => (b.changes || []).forEach(c => lastAt.set(c.k, b.importedAt)));
+  IDX = {keys, groups:gl, bmap, lastAt};
   return IDX;
 }
 function snapEv(e) {
@@ -628,22 +770,24 @@ function snapEv(e) {
   e.snaps = [];
   idx().groups.forEach(g => {
     const has = g.map.has(e.key);
-    if (has || (g.full && g.accounts.has(e.account))) e.snaps.push({date:g.date, seq:g.seq, q:has ? g.map.get(e.key) : 0n, implicit:!has, src:g.src});
+    if (has || (g.full && g.accounts.has(e.account))) e.snaps.push({date:g.date, seq:g.seq, cut:g.cut, q:has ? g.map.get(e.key) : 0n, implicit:!has, src:g.src});
   });
   return e.snaps;
 }
+const afterSnap = (m, s) => m.date > s.date || (m.date === s.date && s.cut === 'time' && m.seq > s.seq);
 function balanceAt(e, D) {
-  const sv = snapEv(e); let s = null;
-  for (const x of sv) { if (x.date <= D) s = x; else break; }
+  let s = null;
+  for (const x of snapEv(e)) { if (x.date <= D) s = x; else break; }
   let q = s ? s.q : 0n, cnt = 0, last = s ? s.date : '';
-  for (const m of e.movs) { if (m.date > D) break; if (s && m.date <= s.date) continue; q += m.q; cnt++; if (m.date > last) last = m.date; }
+  for (const m of e.movs) { if (m.date > D) break; if (s && !afterSnap(m, s)) continue; q += m.q; cnt++; if (m.date > last) last = m.date; }
   return {q, cnt, last, base:s};
 }
 function timeline(e) {
   const ev = [];
   e.movs.forEach(m => ev.push({t:'m', ...m}));
-  snapEv(e).forEach(s => ev.push({t:'s', date:s.date, seq:s.seq, row:0, q:s.q, implicit:s.implicit, src:s.src}));
-  ev.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.t !== b.t ? (a.t === 'm' ? -1 : 1) : (a.seq - b.seq || a.row - b.row));
+  snapEv(e).forEach(s => ev.push({t:'s', date:s.date, seq:s.seq, cut:s.cut, row:0, q:s.q, implicit:s.implicit, src:s.src}));
+  const ord = x => x.t === 's' ? (x.cut === 'time' ? x.seq : Infinity) : x.seq;
+  ev.sort((a, b) => { if (a.date !== b.date) return a.date < b.date ? -1 : 1; const oa = ord(a), ob = ord(b); if (oa !== ob) return oa < ob ? -1 : 1; return (a.seq - b.seq) || (a.row - b.row); });
   let bal = 0n, prior = false;
   ev.forEach(x => {
     if (x.t === 'm') { bal += x.q; x.bal = bal; prior = true; }
@@ -651,15 +795,30 @@ function timeline(e) {
   });
   return ev;
 }
+function liveMap() {
+  const T = today(), m = new Map();
+  idx().keys.forEach(e => m.set(e.key, {n:balanceAt(e, T).q, f:balanceAt(e, MAX_DATE).q, a:e.account, c:e.code, nm:e.name, dep:e.dep}));
+  return m;
+}
+function diffMaps(pre, post) {
+  const out = [], ks = new Set([...pre.keys(), ...post.keys()]);
+  ks.forEach(k => {
+    const a = pre.get(k), b = post.get(k), m = b || a;
+    const n0 = a ? a.n : 0n, n1 = b ? b.n : 0n, f0 = a ? a.f : 0n, f1 = b ? b.f : 0n;
+    if (n0 !== n1 || f0 !== f1) out.push({k, a:m.a, c:m.c, nm:m.nm, dep:m.dep, n0:n0.toString(), n1:n1.toString(), f0:f0.toString(), f1:f1.toString()});
+  });
+  return out.sort((x, y) => x.c.localeCompare(y.c));
+}
 function holdings(D, C) {
   const out = [];
-  idx().keys.forEach(e => {
-    const b = balanceAt(e, D); const c = C ? balanceAt(e, C).q : null;
-    out.push({e, q:b.q, c, last:b.last, cnt:b.cnt, base:b.base});
-  });
+  idx().keys.forEach(e => { const b = balanceAt(e, D); out.push({e, q:b.q, c:C ? balanceAt(e, C).q : null, last:b.last, cnt:b.cnt, base:b.base}); });
   return out;
 }
-let VCACHE = null;
+function liveRows() {
+  const T = today(), Y = addDays(T, -1), I = idx(), out = [];
+  I.keys.forEach(e => { const n = balanceAt(e, T).q, f = balanceAt(e, MAX_DATE).q, y = balanceAt(e, Y).q; out.push({e, n, f, y, d:n - y, p:f - n, at:I.lastAt.get(e.key) || ''}); });
+  return out;
+}
 function validation() {
   if (VCACHE && VCACHE.idx === idx()) return VCACHE;
   const mism = [], negs = [], errs = [];
@@ -676,97 +835,233 @@ function validation() {
   return VCACHE;
 }
 
+/* --------------------------- 폴더 자동 반영 --------------------------- */
+const FW = {supported: typeof window.showDirectoryPicker === 'function' && window.isSecureContext, handle:null, name:'', status:'off', timer:null, busy:false, lastScan:'', err:''};
+function idbReq(mode, fn) {
+  return new Promise(res => {
+    try {
+      const o = indexedDB.open('collateral-portal', 1);
+      o.onupgradeneeded = () => o.result.createObjectStore('kv');
+      o.onsuccess = () => { const tx = o.result.transaction('kv', mode); const r = fn(tx.objectStore('kv')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => res(null); };
+      o.onerror = () => res(null);
+    } catch (e) { res(null); }
+  });
+}
+const FILE_RE = /\.(xlsx|xlsm|csv|tsv|txt|xls|html?)$/i;
+async function listFolder(h) {
+  const out = [];
+  for await (const [name, fh] of h.entries()) {
+    if (fh.kind !== 'file' || name.startsWith('~$') || name.startsWith('.') || !FILE_RE.test(name)) continue;
+    const f = await fh.getFile(); out.push({name, file:f, sig:name + '|' + f.size + '|' + f.lastModified});
+  }
+  return out.sort((a, b) => a.file.lastModified - b.file.lastModified);
+}
+async function connectFolder() {
+  try {
+    const h = await window.showDirectoryPicker({id:'collateral-inbox', mode:'read'});
+    FW.handle = h; FW.name = h.name; await idbReq('readwrite', st => st.put(h, 'dir'));
+    const files = await listFolder(h), fresh = files.filter(x => !S.seenFiles[x.sig]);
+    if (fresh.length && !confirm(`'${h.name}' 폴더에 기존 파일 ${fresh.length}개가 있습니다.\n\n[확인] 지금 모두 반영 (기억된 양식은 자동, 처음 보는 양식은 '확인 필요'로)\n[취소] 기존 파일은 건너뛰고 이후 새로 들어오는 파일만 반영`)) {
+      fresh.forEach(x => S.seenFiles[x.sig] = Date.now()); save();
+    }
+    startWatch(); toast(`'${h.name}' 폴더 감시를 시작했습니다.`);
+  } catch (e) { if (e.name !== 'AbortError') toast('폴더 연결 실패: ' + e.message, 'err'); }
+}
+async function resumeFolder(gesture) {
+  if (!FW.supported) return;
+  const h = FW.handle || await idbReq('readonly', st => st.get('dir'));
+  if (!h) return;
+  FW.handle = h; FW.name = h.name;
+  let p = await h.queryPermission({mode:'read'});
+  if (p !== 'granted' && gesture) p = await h.requestPermission({mode:'read'});
+  if (p === 'granted') startWatch(); else { FW.status = 'perm'; updateWatchUI(); }
+}
+function startWatch() { FW.status = 'on'; clearInterval(FW.timer); scanFolder(); FW.timer = setInterval(scanFolder, (+S.settings.pollSec || 10) * 1000); updateWatchUI(); }
+async function stopWatch() { clearInterval(FW.timer); FW.timer = null; FW.handle = null; FW.name = ''; FW.status = 'off'; await idbReq('readwrite', st => st.delete('dir')); updateWatchUI(); }
+async function scanFolder() {
+  if (FW.busy || !FW.handle || IMP) return;
+  FW.busy = true; let changed = false;
+  try {
+    const files = await listFolder(FW.handle);
+    for (const x of files) {
+      if (S.seenFiles[x.sig] || S.inbox.some(i => i.key === x.sig)) continue;
+      if (Date.now() - x.file.lastModified < 3000) continue; // 저장 중인 파일은 다음 주기에
+      S.seenFiles[x.sig] = Date.now(); changed = true;
+      try {
+        const sheets = await readFileToSheets(x.file);
+        if (ingest(x.name, sheets, 'folder') === 'inbox') {
+          S.inbox.push({key:x.sig, name:x.name, at:new Date().toISOString(), reason:'처음 보는 양식 — 열 확인 후 반영'});
+          toast(`새 양식 '${x.name}' — 열 확인이 필요합니다`, 'warn', {label:'열기', fn:() => openInbox(x.sig)});
+        }
+      } catch (e) { S.inbox.push({key:x.sig, name:x.name, at:new Date().toISOString(), reason:e.message}); }
+    }
+    FW.status = 'on'; FW.err = ''; FW.lastScan = new Date().toISOString();
+  } catch (e) { FW.status = 'error'; FW.err = e.message; }
+  finally { FW.busy = false; if (changed) { save(); render(); } else updateWatchUI(); }
+}
+async function openInbox(key) {
+  const it = S.inbox.find(x => x.key === key); if (!it) return;
+  if (!FW.handle) { toast('폴더를 다시 연결한 뒤 열 수 있습니다.', 'warn'); return; }
+  try { const f = await (await FW.handle.getFileHandle(it.name)).getFile(); ingest(it.name, await readFileToSheets(f), 'folder', key); }
+  catch (e) { toast(it.name + ': ' + e.message, 'err'); }
+}
+const FOLDER_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+function watchChip() {
+  if (FW.status === 'on') return `<span class="wchip on">${FOLDER_IC}폴더 감시 중 · <b>${esc(FW.name)}</b> · ${S.settings.pollSec}초마다</span>`;
+  if (FW.status === 'perm') return `<button class="btn btn-sm" data-act="folder-resume">${FOLDER_IC}'${esc(FW.name)}' 폴더 감시 다시 켜기</button>`;
+  if (FW.status === 'error') return `<span class="wchip warn">${FOLDER_IC}폴더 읽기 오류 — ${esc(FW.err)}</span>`;
+  return `<a class="wchip" href="#/inputs">${FOLDER_IC}폴더 자동 반영 꺼짐</a>`;
+}
+function updateWatchUI() { $$('[data-watch]').forEach(el => el.innerHTML = watchChip()); const c = $('#watch-card'); if (c) c.innerHTML = watchCard(); renderNav(); }
+
 /* ------------------------------ UI 상태 ------------------------------ */
-const UI = {view:'overview', asOf:today(), cmp:'', group:'code', q:'', showZero:false, open:new Set(), sort:{k:'code', d:1},
-  lg:{tab:'mv', from:'', to:'', acct:'', q:'', page:0}, vtab:'mism'};
+const UI = {view:'live', day:today(), asOf:today(), cmp:'', group:'code', q:'', showZero:false, open:new Set(), sort:{k:'code', d:1}, flash:null,
+  lv:{cat:'', mode:'acct', acct:'', q:'', zero:false}, lg:{tab:'mv', from:'', to:'', acct:'', q:'', page:0}, vtab:'mism'};
 const ICON = {
-  overview:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
-  holdings:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
-  import:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  live:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  asof:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  inputs:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   ledger:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-  batches:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   validation:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
-  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
   down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>', check:'<path d="M20 6 9 17l-5-5"/>', alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
 };
 const ic = (n, sw = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
-const NAV = [['overview','개요'],['holdings','보유 담보'],['import','양식 업로드'],['ledger','거래 원장'],['batches','업로드 이력'],['validation','검증 · 대사'],['settings','설정']];
+const NAV = [['live','실시간 현황'],['asof','시점 조회'],['inputs','양식 · 자동반영'],['history','변동 이력'],['ledger','거래 원장'],['validation','검증 · 대사'],['settings','설정']];
+const hasData = () => S.movements.length || S.snapshots.length;
+const lastBatch = () => S.batches[S.batches.length - 1];
 
+function liveBadge() {
+  const b = lastBatch();
+  return `<span class="live ${b ? '' : 'off'}"><span class="pulse"></span><b>LIVE</b>${b ? ` 최종 반영 <span class="mono" title="${fmtDT(b.importedAt)}">${fmtWhen(b.importedAt)}</span> · <span data-ago="${b.importedAt}">${ago(b.importedAt)}</span>` : ' 대기 중'}</span>`;
+}
 function renderNav() {
   const v = validation(); const issues = v.mism.length + v.negs.length;
-  $('#nav').innerHTML = '<div class="nav-label">담보 관리</div>' + NAV.map(([k, l], i) =>
-    (i === 4 ? '<div class="nav-label">운영</div>' : '') +
-    `<a class="${UI.view === k ? 'active' : ''}" href="#/${k}">${ic(k)}<span>${l}</span>${k === 'validation' && issues ? `<span class="cnt">${issues}</span>` : ''}</a>`).join('');
+  $('#nav').innerHTML = '<div class="nav-label">담보 포지션</div>' + NAV.map(([k, l], i) =>
+    (i === 2 ? '<div class="nav-label">입력 · 기록</div>' : i === 5 ? '<div class="nav-label">관리</div>' : '') +
+    `<a class="${UI.view === k ? 'active' : ''}" href="#/${k}">${ic(k)}<span>${l}</span>${k === 'validation' && issues ? `<span class="cnt">${issues}</span>` : ''}${k === 'inputs' && S.inbox.length ? `<span class="cnt" style="background:var(--amber-bg);color:var(--amber)">${S.inbox.length}</span>` : ''}</a>`).join('');
   const used = storageBytes(), cap = 5 * 1024 * 1024;
-  $('#side-foot').innerHTML = `<div style="display:flex;justify-content:space-between"><span>브라우저 저장소</span><span>${(used / 1024).toFixed(0)} KB</span></div><div class="bar"><i style="width:${Math.min(100, used / cap * 100).toFixed(1)}%"></i></div><div style="margin-top:8px">사내망 오프라인 · 외부 전송 없음</div>`;
+  $('#side-foot').innerHTML = `<div data-watch style="margin-bottom:10px">${watchChip()}</div><div style="display:flex;justify-content:space-between"><span>브라우저 저장소</span><span>${(used / 1024).toFixed(0)} KB</span></div><div class="bar"><i style="width:${Math.min(100, used / cap * 100).toFixed(1)}%"></i></div><div style="margin-top:8px">사내망 오프라인 · 외부 전송 없음</div>`;
   const label = (NAV.find(n => n[0] === UI.view) || NAV[0])[1];
   $('#crumb').innerHTML = `<span>담보관리</span><span class="sl">/</span><b>${label}</b>`;
+  $('#top-live').innerHTML = liveBadge();
 }
 function render() {
   document.documentElement.dataset.theme = S.settings.theme || 'dark';
   renderNav();
-  $('#view').innerHTML = (VIEWS[UI.view] || VIEWS.overview)();
-  if (UI.view === 'holdings') renderHoldTable();
+  $('#view').innerHTML = (VIEWS[UI.view] || VIEWS.live)();
+  if (UI.view === 'live') renderLiveTable();
+  if (UI.view === 'asof') renderHoldTable();
   if (UI.view === 'ledger') renderLedgerTable();
+  if (UI.flash) setTimeout(() => { UI.flash = null; }, 2800);
 }
-function route() { const h = location.hash.replace(/^#\/?/, '') || 'overview'; UI.view = VIEWS[h] ? h : 'overview'; render(); $('.content').scrollTop = 0; }
+function route() { const h = location.hash.replace(/^#\/?/, '') || 'live'; UI.view = VIEWS[h] ? h : 'live'; render(); $('.content').scrollTop = 0; }
+
+/* 표시 도우미 */
+function instCell(e, withAcct, fresh) {
+  const tag = fresh ? '<span class="tag-new">방금</span>' : '';
+  const main = e.dep ? `<span class="dep-ic">예</span><b>${esc(e.name || e.cls)}</b>${e.ccy ? ` <span class="sub-t">${esc(e.ccy)}</span>` : ''}${tag}`
+    : `<span class="code">${esc(e.code)}</span>${tag}${e.name ? `<div class="sub-t">${esc(e.name)}</div>` : ''}`;
+  return main + (withAcct ? `<div class="sub-t">${esc(e.account)}</div>` : '');
+}
+const instText = e => e.dep ? (e.name || e.cls) + (e.ccy ? ' ' + e.ccy : '') : e.code + (e.name ? ' ' + e.name : '');
+const catOf = e => e.dep ? '예금' : (e.cls || '미분류');
+const dCell = (d, dash = '–') => `<td class="num ${qtyCls(d)}">${d === 0n ? `<span class="faint">${dash}</span>` : fmtQty(d, true)}</td>`;
+const srcLabel = b => b.kind === 'undo' ? ['되돌림', 'undo'] : b.source === 'folder' ? ['폴더 자동', 'auto'] : b.source === 'manual' ? ['수기', ''] : b.source === 'sample' ? ['샘플', ''] : b.source === 'paste' ? [b.auto ? '붙여넣기·자동' : '붙여넣기', b.auto ? 'auto' : ''] : [b.auto ? '업로드·자동' : '업로드', b.auto ? 'auto' : ''];
+function feedItem(b, n) {
+  const [sl, sc] = srcLabel(b), ch = b.changes || [], show = ch.slice(0, n);
+  return `<li><div class="fh"><span class="src ${sc}">${sl}</span><span class="fn" title="${esc(b.fileName)}">${esc(b.fileName)}</span><span class="tm" data-ago="${b.importedAt}" title="${fmtDT(b.importedAt)}">${ago(b.importedAt)}</span></div>
+    ${show.length ? `<ul class="ch">${show.map(c => { const n0 = BigInt(c.n0), n1 = BigInt(c.n1), f0 = BigInt(c.f0), f1 = BigInt(c.f1); const lbl = (c.dep ? c.nm : c.c + (c.nm ? ' ' + c.nm : '')) + ' · ' + c.a;
+      return `<li><span title="${esc(lbl)}">${esc(lbl)}</span><span class="num">${n0 !== n1 ? `<span class="${qtyCls(n1 - n0)}">${fmtQty(n1 - n0, true)}</span> → ${fmtQty(n1)}` : `<span class="muted">결제예정</span> <span class="${qtyCls(f1 - f0)}">${fmtQty(f1 - f0, true)}</span>`}</span></li>`; }).join('')}</ul>` : `<div class="more" style="margin-top:4px"><span>보유 수량 변화 없음</span></div>`}
+    <div class="more"><span>${b.kind === 'undo' ? '반영분 취소' : `${b.rows.toLocaleString()}건 반영`}${(b.changeCount || 0) > n ? ` · 외 ${b.changeCount - n}개 포지션` : ''}${b.errorCount ? ` · <span class="neg">오류 ${b.errorCount}행</span>` : ''}</span>
+      <span style="display:flex;gap:10px">${b.errorCount ? `<a data-act="batch-errs" data-id="${b.id}">오류 보기</a>` : ''}${b.kind !== 'undo' ? `<a data-act="undo" data-id="${b.id}">되돌리기</a>` : ''}</span></div></li>`;
+}
 
 /* ------------------------------ 화면들 ------------------------------ */
 const VIEWS = {};
-VIEWS.overview = () => {
-  const hasData = S.movements.length || S.snapshots.length;
-  if (!hasData) return `
-    <div class="ph"><div><h1>개요</h1><p>양식을 올리면 기준일 시점의 보유 담보 수량을 정확하게 산출합니다.</p></div></div>
+function emptyStart(title, sub) {
+  return `<div class="ph"><div><h1>${title}</h1><p>${sub}</p></div></div>
     <div class="card"><div class="empty">
-      <div class="drop" data-act="pick-file" id="drop-main" style="max-width:640px;margin:0 auto">
-        <div class="ic">${ic('import')}</div><h3>담보 양식을 끌어다 놓거나 클릭해서 선택하세요</h3>
-        <div class="muted">xlsx · csv · tsv · (HTML형 xls) 지원 · 엑셀 표를 복사해 붙여넣기도 가능</div>
+      <div class="drop" data-act="pick-file" id="drop-main" style="max-width:680px;margin:0 auto">
+        <div class="ic">${ic('inputs')}</div><h3>보유 담보 양식을 끌어다 놓거나, 엑셀에서 복사해 이 화면에 Ctrl+V</h3>
+        <div class="muted">잔고 양식으로 현재 보유를 확정하고, 이후 입·출고 양식이 들어올 때마다 즉시 갱신됩니다</div>
       </div>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap">
-        <button class="btn" data-act="tpl-mv">${ic('down')}거래내역 양식</button>
         <button class="btn" data-act="tpl-snap">${ic('down')}잔고 양식</button>
-        <button class="btn" data-act="paste">붙여넣기로 입력</button>
+        <button class="btn" data-act="tpl-mv">${ic('down')}입출고 양식</button>
+        ${FW.supported ? `<button class="btn" data-act="folder-connect">폴더 자동 반영 연결</button>` : ''}
         <button class="btn btn-ghost" data-act="sample">샘플 데이터로 둘러보기</button>
       </div></div></div>`;
-  const H = holdings(UI.asOf, '');
-  const live = H.filter(h => h.q !== 0n);
-  const codes = new Set(live.map(h => h.e.code)), accts = new Set(live.map(h => h.e.account));
-  const v = validation(); const issues = v.mism.length + v.negs.length;
-  const lastB = S.batches[S.batches.length - 1];
-  const byCls = new Map(); live.forEach(h => { const c = h.e.cls || '미분류'; byCls.set(c, (byCls.get(c) || 0) + 1); });
-  const top = live.slice().sort((a, b) => a.e.code.localeCompare(b.e.code) || a.e.account.localeCompare(b.e.account)).slice(0, 8);
-  const recent = S.batches.slice(-7).reverse();
+}
+VIEWS.live = () => {
+  if (!hasData()) return emptyStart('실시간 담보 현황', '지금 보유 중인 담보를 실시간으로 보여주는 화면입니다.');
+  const R = liveRows(), live = R.filter(r => r.n !== 0n), v = validation();
+  const cats = [...new Set(R.filter(r => r.n !== 0n || r.f !== 0n).map(r => catOf(r.e)))].sort((a, b) => a === '예금' ? -1 : b === '예금' ? 1 : a.localeCompare(b, 'ko'));
+  const accts = [...new Set(R.map(r => r.e.account))].sort();
+  const depSum = new Map(); live.filter(r => r.e.dep).forEach(r => { const c = r.e.ccy || 'KRW'; depSum.set(c, (depSum.get(c) || 0n) + r.n); });
+  const L = UI.lv;
   return `
-  <div class="ph"><div><h1>개요</h1><p>기준일 <b class="mono" style="color:var(--text)">${UI.asOf}</b> 장마감 기준 보유 담보 현황</p></div>
-    <div class="acts"><label class="inline-field">기준일 <input type="date" class="input" data-bind="asOf" value="${UI.asOf}"></label></div></div>
-  <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><div class="l">보유 종목</div><div class="v">${codes.size.toLocaleString()}</div><div class="s">잔고 ≠ 0 인 종목코드</div></div>
-    <div class="card kpi"><div class="l">계좌 · 상대방</div><div class="v">${accts.size.toLocaleString()}</div><div class="s">포지션 ${live.length.toLocaleString()}건</div></div>
-    <div class="card kpi"><div class="l">누적 반영 거래</div><div class="v">${S.movements.length.toLocaleString()}</div><div class="s">잔고 스냅샷 ${S.snapshots.length.toLocaleString()}건</div></div>
-    <div class="card kpi"><div class="l">검증 이슈</div><div class="v ${issues ? 'neg' : 'pos'}">${issues}</div><div class="s">${issues ? `<a href="#/validation">대사 불일치 ${v.mism.length} · 음수잔고 ${v.negs.length} →</a>` : '대사 일치 · 음수잔고 없음'}</div></div>
+  <div class="ph"><div><h1>실시간 담보 현황</h1><p>지금 이 순간 보유 중인 담보 — 양식이 들어오는 즉시 갱신됩니다. <kbd>Ctrl</kbd>+<kbd>V</kbd> 로 표를 바로 붙여넣을 수 있습니다.</p></div>
+    <div class="acts"><button class="btn" data-act="export-live">${ic('down')}CSV</button></div></div>
+  <div class="strip">
+    <div><span class="k">보유 포지션</span><span class="v">${live.length.toLocaleString()}</span></div>
+    <div><span class="k">계좌</span><span class="v">${new Set(live.map(r => r.e.account)).size}</span></div>
+    ${depSum.size ? `<div><span class="k">예금 잔액</span><span class="v">${[...depSum].map(([c, q]) => fmtQty(q) + ` <span class="faint" style="font-weight:400;font-size:12px">${esc(c)}</span>`).join(' · ')}</span></div>` : ''}
+    <div><span class="k">전일 대비 변동</span><span class="v">${R.filter(r => r.d !== 0n).length}</span></div>
+    <div><span class="k">결제예정</span><span class="v">${R.filter(r => r.p !== 0n).length}</span></div>
+    <div><span class="k">대사 이슈</span><span class="v ${v.mism.length + v.negs.length ? 'neg' : 'pos'}">${v.mism.length + v.negs.length}</span></div>
+    <div class="grow" data-watch>${watchChip()}</div>
   </div>
-  <div class="grid g2">
-    <div class="card"><div class="card-h"><h3>보유 담보 (상위 8)</h3><a href="#/holdings" class="btn btn-sm">전체 보기</a></div>
-      <table class="tbl"><thead><tr><th>종목</th><th>계좌</th><th class="r">보유수량</th><th>최근 변동</th></tr></thead><tbody>
-      ${top.map(h => `<tr class="click" data-act="drill" data-k="${esc(h.e.key)}"><td><div class="code">${esc(h.e.code)}</div><div class="sub-t">${esc(h.e.name)}</div></td><td>${esc(h.e.account)}</td><td class="num">${fmtQty(h.q)}</td><td class="mono faint">${h.last || '-'}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">기준일 현재 보유 담보가 없습니다.</td></tr>'}
-      </tbody></table></div>
-    <div style="display:flex;flex-direction:column;gap:16px">
-      <div class="card"><div class="card-h"><h3>최근 업로드</h3><a href="#/batches" class="btn btn-sm">이력</a></div>
-        <ul class="events">${recent.map(b => `<li><div class="dot" style="color:${b.errorCount ? 'var(--amber)' : 'var(--green)'}">${ic(b.errorCount ? 'alert' : 'check', 2.5)}</div>
-          <div style="min-width:0"><div class="t">${esc(b.kind === 'manual' ? '수기 입력' : b.fileName)}</div><div class="m">${kindLabel(b)} · ${b.rows}건 반영${b.errorCount ? ` · 오류 ${b.errorCount}행` : ''} · ${fmtDT(b.importedAt)}</div></div></li>`).join('')}</ul></div>
-      <div class="card"><div class="card-h"><h3>자산구분별 포지션</h3></div><div class="card-b" style="display:flex;gap:8px;flex-wrap:wrap">
-        ${[...byCls.entries()].map(([c, n]) => `<span class="badge b-acc nodot">${esc(c)} <b>${n}</b></span>`).join('') || '<span class="muted">-</span>'}</div></div>
+  <div class="live-grid"><div style="min-width:0">
+    <div class="toolbar">
+      <div class="seg"><a class="${!L.cat ? 'on' : ''}" data-act="lv-cat" data-c="">전체</a>${cats.map(c => `<a class="${L.cat === c ? 'on' : ''}" data-act="lv-cat" data-c="${esc(c)}">${esc(c)}</a>`).join('')}</div>
+      <div class="seg"><a class="${L.mode === 'acct' ? 'on' : ''}" data-act="lv-mode" data-m="acct">계좌별</a><a class="${L.mode === 'sum' ? 'on' : ''}" data-act="lv-mode" data-m="sum">종목 합산</a></div>
+      <select class="select input" data-bind="lv.acct"><option value="">전체 계좌</option>${accts.map(a => `<option ${a === L.acct ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+      <span class="sp"></span>
+      <label class="check"><input type="checkbox" data-bind="lv.zero" ${L.zero ? 'checked' : ''}>0 잔고 포함</label>
+      <div class="search">${ic('search')}<input class="input" style="width:220px" placeholder="종목 · 예금 · 계좌 검색" data-bind="lv.q" value="${esc(L.q)}"></div>
     </div>
+    <div id="live-tbl"></div>
   </div>
-  <div class="note" style="margin-top:16px">마지막 업로드: <b>${lastB ? esc(lastB.kind === 'manual' ? '수기 입력' : lastB.fileName) : '-'}</b>${lastB ? ' · ' + fmtDT(lastB.importedAt) : ''} — 잔고(스냅샷) 양식은 해당 기준일 <b>장마감 잔고</b>로 간주되며, 이후 일자의 거래내역이 가감되어 보유수량이 산출됩니다.</div>`;
+  <aside class="rail card"><div class="card-h"><h3>실시간 변동</h3><a href="#/history" class="btn btn-sm">전체 이력</a></div>
+    <ul class="feed">${S.batches.slice(-15).reverse().map(b => feedItem(b, 4)).join('')}</ul></aside></div>`;
 };
-const kindLabel = b => b.kind === 'snapshot' ? (b.full ? '잔고(전체)' : '잔고(부분)') : b.kind === 'manual' ? '수기 조정' : '거래내역';
+function renderLiveTable() {
+  const el = $('#live-tbl'); if (!el) return;
+  const L = UI.lv, q = L.q.trim().toLowerCase(), lb = lastBatch();
+  const freshKeys = lb && Date.now() - new Date(lb.importedAt) < 30 * 60000 ? new Set((lb.changes || []).map(c => c.k)) : new Set();
+  let rows = liveRows().filter(r => (L.zero || r.n !== 0n || r.f !== 0n) && (!L.cat || catOf(r.e) === L.cat) && (!L.acct || r.e.account === L.acct) &&
+    (!q || [r.e.code, r.e.name, r.e.account, r.e.cls].some(s => (s || '').toLowerCase().includes(q))));
+  if (L.mode === 'sum') {
+    const G = new Map();
+    rows.forEach(r => { const k = catOf(r.e) + '\u0001' + r.e.code; let g = G.get(k); if (!g) { g = {e:{...r.e, account:''}, n:0n, f:0n, y:0n, d:0n, p:0n, at:'', keys:[], accts:0}; G.set(k, g); } g.n += r.n; g.f += r.f; g.d += r.d; g.p += r.p; g.accts++; g.keys.push(r.e.key); if (r.at > g.at) g.at = r.at; });
+    rows = [...G.values()];
+  }
+  if (!rows.length) { el.innerHTML = `<div class="card"><div class="empty"><h3>조건에 맞는 보유 담보가 없습니다</h3><p>필터를 바꾸거나 '0 잔고 포함'을 켜 보세요.</p></div></div>`; return; }
+  const byCat = new Map(); rows.forEach(r => { const c = catOf(r.e); (byCat.get(c) || byCat.set(c, []).get(c)).push(r); });
+  const cats = [...byCat.keys()].sort((a, b) => a === '예금' ? -1 : b === '예금' ? 1 : a.localeCompare(b, 'ko'));
+  const isFresh = r => (r.keys || [r.e.key]).some(k => freshKeys.has(k)), isFlash = r => UI.flash && (r.keys || [r.e.key]).some(k => UI.flash.has(k));
+  let html = `<table class="tbl"><thead><tr><th>${L.mode === 'sum' ? '종목 / 예금' : '종목 / 예금'}</th><th>${L.mode === 'sum' ? '계좌 수' : '계좌'}</th><th class="r">현재 보유 <span class="faint">/ 전일 대비</span></th><th class="r">결제예정 <span class="faint">/ 예정 보유</span></th><th>최종 반영</th></tr></thead><tbody>`;
+  cats.forEach(c => {
+    const list = byCat.get(c).sort((a, b) => a.e.code.localeCompare(b.e.code) || a.e.account.localeCompare(b.e.account));
+    const isDep = c === '예금';
+    const sums = new Map(); if (isDep) list.forEach(r => { const k = r.e.ccy || 'KRW'; sums.set(k, (sums.get(k) || 0n) + r.n); });
+    html += `<tr class="grp"><td colspan="5">${esc(c)} <span class="sub-t">${list.length}개 포지션${isDep ? ' · 합계 ' + [...sums].map(([k, v]) => fmtQty(v) + ' ' + esc(k)).join(' · ') : ''}</span></td></tr>`;
+    html += list.map(r => `<tr class="click ${isFresh(r) ? 'fresh' : ''} ${isFlash(r) ? 'flash' : ''}" ${L.mode === 'sum' ? `data-act="lv-expand" data-code="${esc(r.e.code)}"` : `data-act="drill" data-k="${esc(r.e.key)}"`}>
+      <td>${instCell(r.e, false, isFresh(r))}</td><td>${L.mode === 'sum' ? `<span class="muted">${r.accts}개</span>` : esc(r.e.account)}</td>
+      <td class="num"><b class="${r.n < 0n ? 'neg' : ''}">${fmtQty(r.n)}</b><div class="sub-t ${qtyCls(r.d)}">${r.d === 0n ? '전일과 동일' : '전일 ' + fmtQty(r.d, true)}</div></td>
+      <td class="num">${r.p !== 0n ? `<span class="${qtyCls(r.p)}">${fmtQty(r.p, true)}</span><div class="sub-t">예정 ${fmtQty(r.f)}</div>` : '<span class="faint">–</span>'}</td>
+      <td class="mono faint" title="${r.at ? fmtDT(r.at) : ''}">${r.at ? fmtWhen(r.at) : '-'}</td></tr>`).join('');
+  });
+  el.innerHTML = `<div class="tbl-wrap">${html}</tbody></table></div><div class="pager"><span>현재 보유 = 오늘(${today()})까지 반영 · 결제예정 = 이후 일자로 들어온 입·출고</span><span class="faint">행 클릭 → 변동 타임라인</span></div>`;
+}
 
-VIEWS.holdings = () => `
-  <div class="ph"><div><h1>보유 담보</h1><p>스냅샷 잔고 + 이후 거래내역을 반영한 기준일 장마감 보유수량입니다.</p></div>
+/* 시점 조회 (과거 기준일·비교) */
+VIEWS.asof = () => `
+  <div class="ph"><div><h1>시점 조회</h1><p>과거 특정 일자 장마감 기준 보유수량과, 비교일 대비 증감을 확인합니다.</p></div>
     <div class="acts"><button class="btn" data-act="export-hold">${ic('down')}CSV 내보내기</button></div></div>
   <div class="toolbar">
     <label class="inline-field">기준일 <input type="date" class="input" data-bind="asOf" value="${UI.asOf}"></label>
@@ -775,10 +1070,9 @@ VIEWS.holdings = () => `
     <div class="seg">${[['code','종목별'],['account','계좌별'],['detail','상세']].map(([k, l]) => `<a class="${UI.group === k ? 'on' : ''}" data-act="group" data-g="${k}">${l}</a>`).join('')}</div>
     <span class="sp"></span>
     <label class="check"><input type="checkbox" data-bind="showZero" ${UI.showZero ? 'checked' : ''}>0 잔고 포함</label>
-    <div class="search">${ic('search')}<input class="input" placeholder="종목코드 · 종목명 · 계좌 검색" data-bind="q" value="${esc(UI.q)}"></div>
+    <div class="search">${ic('search')}<input class="input" placeholder="종목 · 예금 · 계좌 검색" data-bind="q" value="${esc(UI.q)}"></div>
   </div>
   <div id="hold-tbl"></div>`;
-
 function filteredHoldings() {
   const q = UI.q.trim().toLowerCase();
   return holdings(UI.asOf, UI.cmp).filter(h => (UI.showZero || h.q !== 0n || (h.c !== null && h.c !== 0n)) &&
@@ -789,59 +1083,84 @@ function sortRows(rows, get) {
   return rows.sort((a, b) => { const x = get(a, k), y = get(b, k); const r = typeof x === 'bigint' ? (x < y ? -1 : x > y ? 1 : 0) : String(x).localeCompare(String(y), 'ko'); return r * d || 0; });
 }
 const sortTh = (k, l, r) => `<th class="${r ? 'r' : ''}" data-act="sort" data-k="${k}">${l}${UI.sort.k === k ? (UI.sort.d > 0 ? ' ↑' : ' ↓') : ''}</th>`;
-function deltaCell(q, c) { if (c === null) return ''; const d = q - c; return `<td class="num ${qtyCls(d)}">${d === 0n ? '–' : fmtQty(d, true)}</td>`; }
+function deltaCell(q, c) { if (c === null) return ''; return dCell(q - c); }
 function renderHoldTable() {
   const H = filteredHoldings(); const cmp = !!UI.cmp; const el = $('#hold-tbl'); if (!el) return;
-  if (!idx().keys.size) { el.innerHTML = `<div class="card"><div class="empty"><h3>아직 데이터가 없습니다</h3><p>양식을 업로드하면 이곳에 보유 수량이 표시됩니다.</p><button class="btn btn-primary" data-act="pick-file">양식 업로드</button></div></div>`; return; }
+  if (!idx().keys.size) { el.innerHTML = `<div class="card"><div class="empty"><h3>아직 데이터가 없습니다</h3><button class="btn btn-primary" data-act="pick-file">양식 올리기</button></div></div>`; return; }
   let html = '';
   const cmpH = cmp ? `<th class="r">비교일 수량</th><th class="r">증감</th>` : '';
   if (UI.group === 'detail') {
     const rows = sortRows(H, (h, k) => k === 'qty' ? h.q : k === 'name' ? h.e.name : k === 'account' ? h.e.account : k === 'last' ? h.last : h.e.code + '\u0001' + h.e.account);
-    let tot = 0n;
-    html = `<table class="tbl"><thead><tr>${sortTh('account', '계좌')}${sortTh('code', '종목코드')}${sortTh('name', '종목명')}<th>자산구분</th>${sortTh('qty', '보유수량', 1)}${cmpH}<th>잔고 기준</th>${sortTh('last', '최근 변동')}<th class="r">반영 거래</th></tr></thead><tbody>` +
-      rows.map(h => { tot += h.q; return `<tr class="click" data-act="drill" data-k="${esc(h.e.key)}"><td>${esc(h.e.account)}</td><td class="code">${esc(h.e.code)}</td><td>${esc(h.e.name)}</td><td class="muted">${esc(h.e.cls)}</td><td class="num ${h.q < 0n ? 'neg' : ''}">${fmtQty(h.q)}</td>${cmp ? `<td class="num muted">${fmtQty(h.c)}</td>${deltaCell(h.q, h.c)}` : ''}<td>${h.base ? `<span class="badge b-acc nodot mono">스냅샷 ${h.base.date}</span>` : '<span class="badge nodot">거래 누적</span>'}</td><td class="mono faint">${h.last || '-'}</td><td class="num faint">${h.cnt}</td></tr>`; }).join('') +
-      `</tbody></table>`;
+    html = `<table class="tbl"><thead><tr>${sortTh('account', '계좌')}${sortTh('code', '종목 / 예금')}<th>상품구분</th>${sortTh('qty', '보유수량', 1)}${cmpH}<th>잔고 기준</th>${sortTh('last', '최근 변동')}</tr></thead><tbody>` +
+      rows.map(h => `<tr class="click" data-act="drill" data-k="${esc(h.e.key)}"><td>${esc(h.e.account)}</td><td>${instCell(h.e)}</td><td class="muted">${esc(h.e.cls)}</td><td class="num ${h.q < 0n ? 'neg' : ''}">${fmtQty(h.q)}</td>${cmp ? `<td class="num muted">${fmtQty(h.c)}</td>${deltaCell(h.q, h.c)}` : ''}<td>${h.base ? `<span class="badge b-acc nodot mono">잔고 ${h.base.date}</span>` : '<span class="badge nodot">거래 누적</span>'}</td><td class="mono faint">${h.last || '-'}</td></tr>`).join('') + `</tbody></table>`;
     if (!rows.length) html = emptyFilter();
   } else {
     const byCode = UI.group === 'code';
     const G = new Map();
-    H.forEach(h => { const gk = byCode ? h.e.code : h.e.account; let g = G.get(gk); if (!g) { g = {k:gk, name:'', cls:'', q:0n, c:0n, rows:[], last:''}; G.set(gk, g); } g.rows.push(h); g.q += h.q; if (h.c !== null) g.c += h.c; if (h.e.name && !g.name) g.name = h.e.name; if (h.e.cls && !g.cls) g.cls = h.e.cls; if (h.last > g.last) g.last = h.last; });
-    const groups = sortRows([...G.values()], (g, k) => k === 'qty' ? g.q : k === 'name' ? g.name : k === 'last' ? g.last : g.k);
+    H.forEach(h => { const gk = byCode ? h.e.code : h.e.account; let g = G.get(gk); if (!g) { g = {k:gk, e:h.e, q:0n, c:0n, rows:[], last:''}; G.set(gk, g); } g.rows.push(h); g.q += h.q; if (h.c !== null) g.c += h.c; if (h.last > g.last) g.last = h.last; });
+    const groups = sortRows([...G.values()], (g, k) => k === 'qty' ? g.q : k === 'name' ? g.e.name : k === 'last' ? g.last : g.k);
     if (byCode) {
-      html = `<table class="tbl"><thead><tr>${sortTh('code', '종목코드')}${sortTh('name', '종목명')}<th>자산구분</th><th class="r">계좌 수</th>${sortTh('qty', '합계 보유수량', 1)}${cmpH}${sortTh('last', '최근 변동')}</tr></thead><tbody>` +
-        groups.map(g => { const op = UI.open.has('c:' + g.k); return `<tr class="click" data-act="toggle" data-o="c:${esc(g.k)}"><td><span class="caret ${op ? 'open' : ''}">›</span> <span class="code">${esc(g.k)}</span></td><td>${esc(g.name)}</td><td class="muted">${esc(g.cls)}</td><td class="num">${g.rows.length}</td><td class="num ${g.q < 0n ? 'neg' : ''}"><b>${fmtQty(g.q)}</b></td>${cmp ? `<td class="num muted">${fmtQty(g.c)}</td>${deltaCell(g.q, g.c)}` : ''}<td class="mono faint">${g.last || '-'}</td></tr>` +
-          (op ? g.rows.map(h => `<tr class="sub click" data-act="drill" data-k="${esc(h.e.key)}"><td colspan="3">${esc(h.e.account)} ${h.base ? `<span class="sub-t">· 스냅샷 ${h.base.date}</span>` : ''}</td><td></td><td class="num ${h.q < 0n ? 'neg' : ''}">${fmtQty(h.q)}</td>${cmp ? `<td class="num muted">${fmtQty(h.c)}</td>${deltaCell(h.q, h.c)}` : ''}<td class="mono faint">${h.last || '-'}</td></tr>`).join('') : ''); }).join('') + `</tbody></table>`;
+      html = `<table class="tbl"><thead><tr>${sortTh('code', '종목 / 예금')}<th>상품구분</th><th class="r">계좌 수</th>${sortTh('qty', '합계 보유수량', 1)}${cmpH}${sortTh('last', '최근 변동')}</tr></thead><tbody>` +
+        groups.map(g => { const op = UI.open.has('c:' + g.k); return `<tr class="click" data-act="toggle" data-o="c:${esc(g.k)}"><td><span class="caret ${op ? 'open' : ''}">›</span> ${instCell(g.e)}</td><td class="muted">${esc(g.e.cls)}</td><td class="num">${g.rows.length}</td><td class="num ${g.q < 0n ? 'neg' : ''}"><b>${fmtQty(g.q)}</b></td>${cmp ? `<td class="num muted">${fmtQty(g.c)}</td>${deltaCell(g.q, g.c)}` : ''}<td class="mono faint">${g.last || '-'}</td></tr>` +
+          (op ? g.rows.map(h => `<tr class="sub click" data-act="drill" data-k="${esc(h.e.key)}"><td colspan="2">${esc(h.e.account)} ${h.base ? `<span class="sub-t">· 잔고 ${h.base.date}</span>` : ''}</td><td></td><td class="num ${h.q < 0n ? 'neg' : ''}">${fmtQty(h.q)}</td>${cmp ? `<td class="num muted">${fmtQty(h.c)}</td>${deltaCell(h.q, h.c)}` : ''}<td class="mono faint">${h.last || '-'}</td></tr>`).join('') : ''); }).join('') + `</tbody></table>`;
     } else {
       html = `<table class="tbl"><thead><tr>${sortTh('code', '계좌 / 상대방')}<th class="r">보유 종목 수</th>${sortTh('last', '최근 변동')}</tr></thead><tbody>` +
-        groups.map(g => { const op = UI.open.has('a:' + g.k); const n = g.rows.filter(h => h.q !== 0n).length; return `<tr class="click" data-act="toggle" data-o="a:${esc(g.k)}"><td><span class="caret ${op ? 'open' : ''}">›</span> <b>${esc(g.k)}</b></td><td class="num">${n}</td><td class="mono faint">${g.last || '-'}</td></tr>` +
-          (op ? `<tr class="sub"><td colspan="3" style="padding:0"><table class="tbl"><thead><tr><th style="padding-left:38px">종목코드</th><th>종목명</th><th>자산구분</th><th class="r">보유수량</th>${cmpH}<th>최근 변동</th></tr></thead><tbody>` +
-            g.rows.sort((a, b) => a.e.code.localeCompare(b.e.code)).map(h => `<tr class="click" data-act="drill" data-k="${esc(h.e.key)}"><td class="code" style="padding-left:38px">${esc(h.e.code)}</td><td>${esc(h.e.name)}</td><td class="muted">${esc(h.e.cls)}</td><td class="num ${h.q < 0n ? 'neg' : ''}">${fmtQty(h.q)}</td>${cmp ? `<td class="num muted">${fmtQty(h.c)}</td>${deltaCell(h.q, h.c)}` : ''}<td class="mono faint">${h.last || '-'}</td></tr>`).join('') + '</tbody></table></td></tr>' : ''); }).join('') + `</tbody></table>`;
+        groups.map(g => { const op = UI.open.has('a:' + g.k); return `<tr class="click" data-act="toggle" data-o="a:${esc(g.k)}"><td><span class="caret ${op ? 'open' : ''}">›</span> <b>${esc(g.k)}</b></td><td class="num">${g.rows.filter(h => h.q !== 0n).length}</td><td class="mono faint">${g.last || '-'}</td></tr>` +
+          (op ? `<tr class="sub"><td colspan="3" style="padding:0"><table class="tbl"><thead><tr><th style="padding-left:38px">종목 / 예금</th><th>상품구분</th><th class="r">보유수량</th>${cmpH}<th>최근 변동</th></tr></thead><tbody>` +
+            g.rows.sort((a, b) => a.e.code.localeCompare(b.e.code)).map(h => `<tr class="click" data-act="drill" data-k="${esc(h.e.key)}"><td style="padding-left:38px">${instCell(h.e)}</td><td class="muted">${esc(h.e.cls)}</td><td class="num ${h.q < 0n ? 'neg' : ''}">${fmtQty(h.q)}</td>${cmp ? `<td class="num muted">${fmtQty(h.c)}</td>${deltaCell(h.q, h.c)}` : ''}<td class="mono faint">${h.last || '-'}</td></tr>`).join('') + '</tbody></table></td></tr>' : ''); }).join('') + `</tbody></table>`;
     }
     if (!groups.length) html = emptyFilter();
   }
-  el.innerHTML = html.startsWith('<div') ? html : `<div class="tbl-wrap">${html}</div><div class="pager"><span>${H.length.toLocaleString()}개 포지션 · 수량은 소수점 6자리까지 정확히 계산</span><span class="faint">행을 클릭하면 원장(타임라인)이 열립니다</span></div>`;
+  el.innerHTML = html.startsWith('<div') ? html : `<div class="tbl-wrap">${html}</div><div class="pager"><span>${H.length.toLocaleString()}개 포지션 · 기준일 ${UI.asOf} 장마감</span><span class="faint">행 클릭 → 변동 타임라인</span></div>`;
 }
 const emptyFilter = () => `<div class="card"><div class="empty"><h3>조건에 맞는 보유 담보가 없습니다</h3><p>기준일·검색어를 바꾸거나 '0 잔고 포함'을 켜 보세요.</p></div></div>`;
 
-VIEWS.import = () => `
-  <div class="ph"><div><h1>양식 업로드</h1><p>거래내역(입고/출고) 또는 잔고(스냅샷) 양식을 올리면 열을 자동 인식해 반영합니다.</p></div>
-    <div class="acts"><button class="btn" data-act="tpl-mv">${ic('down')}거래내역 양식</button><button class="btn" data-act="tpl-snap">${ic('down')}잔고 양식</button></div></div>
-  <div class="drop" data-act="pick-file" id="drop-main"><div class="ic">${ic('import')}</div><h3>파일을 끌어다 놓거나 클릭해서 선택</h3><div class="muted">.xlsx · .csv · .tsv · HTML형 .xls — 여러 파일 동시 선택 가능 · 파일은 이 PC 밖으로 전송되지 않습니다</div></div>
-  <div class="card" style="margin-top:16px"><div class="card-h"><h3>엑셀에서 복사해 붙여넣기</h3><span class="muted" style="font-size:12px">머리글 행을 포함해서 복사하세요</span></div>
-    <div class="card-b"><textarea class="input" id="paste-area" rows="6" style="width:100%" placeholder="일자	구분	계좌	종목코드	종목명	수량&#10;2026-12-01	입고	A증권 담보계좌	KR103502GE38	국고채권 03250-3406	1,000,000,000"></textarea>
-    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-primary" data-act="paste-go">붙여넣은 내용 해석</button></div></div></div>
+/* 양식 · 자동반영 */
+function watchCard() {
+  if (!FW.supported) return `<div class="card-b"><div class="note">이 브라우저/접속 방식에서는 폴더 감시를 쓸 수 없습니다. <b>Edge·Chrome</b>에서 이 HTML 파일을 <b>직접 열거나(file://)</b>, 사내 서버라면 <b>https</b> 로 접속해야 합니다. 대신 파일 드롭이나 Ctrl+V 붙여넣기는 언제나 즉시 반영됩니다.</div></div>`;
+  const st = FW.status === 'on' ? `<span class="badge b-ok">감시 중</span>` : FW.status === 'perm' ? `<span class="badge b-warn">권한 재확인 필요</span>` : FW.status === 'error' ? `<span class="badge b-err">오류</span>` : `<span class="badge nodot">꺼짐</span>`;
+  return `<div class="card-b"><dl class="kv" style="margin:0 0 14px"><dt>상태</dt><dd>${st}</dd><dt>폴더</dt><dd>${FW.name ? '<b>' + esc(FW.name) + '</b>' : '<span class="muted">연결 안 됨</span>'}</dd>
+    <dt>확인 주기</dt><dd>${S.settings.pollSec}초 <span class="muted">(설정에서 변경)</span></dd><dt>마지막 확인</dt><dd class="mono">${FW.lastScan ? fmtWhen(FW.lastScan) : '-'}</dd>${FW.err ? `<dt>오류</dt><dd class="neg">${esc(FW.err)}</dd>` : ''}</dl>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${FW.status === 'on' ? `<button class="btn" data-act="folder-scan">지금 확인</button><button class="btn" data-act="folder-connect">다른 폴더로 변경</button><button class="btn btn-danger" data-act="folder-stop">감시 중지</button>`
+      : FW.status === 'perm' ? `<button class="btn btn-primary" data-act="folder-resume">감시 다시 켜기</button><button class="btn btn-danger" data-act="folder-stop">연결 해제</button>` : `<button class="btn btn-primary" data-act="folder-connect">${FOLDER_IC}폴더 연결</button>`}</div>
+    <p class="muted" style="font-size:12.5px;margin:12px 0 0">공유 폴더(예: 담보 양식이 떨어지는 사내 드라이브)를 연결해 두면, 새 파일이 생기거나 수정될 때마다 자동으로 읽어 반영합니다. 기억된 양식은 즉시 반영되고, 처음 보는 양식은 아래 '확인 필요'에 쌓입니다. 이 탭이 열려 있는 동안 동작합니다.</p></div>`;
+}
+VIEWS.inputs = () => {
+  const T = Object.values(S.templates).sort((a, b) => (b.lastUsed || '').localeCompare(a.lastUsed || ''));
+  return `
+  <div class="ph"><div><h1>양식 · 자동반영</h1><p>한 번 확인한 양식은 머리글 구성을 기억해 두었다가, 다음부터는 넣는 즉시 반영합니다.</p></div>
+    <div class="acts"><button class="btn" data-act="tpl-snap">${ic('down')}잔고 양식</button><button class="btn" data-act="tpl-mv">${ic('down')}입출고 양식</button></div></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:16px">
+    <div class="card"><div class="card-h"><h3>폴더 자동 반영</h3></div><div id="watch-card">${watchCard()}</div></div>
+    <div class="card"><div class="card-h"><h3>직접 넣기</h3><span class="muted" style="font-size:12px">어느 화면에서든 Ctrl+V 가능</span></div><div class="card-b">
+      <div class="drop" data-act="pick-file" id="drop-main" style="padding:22px 16px"><h3>파일 끌어다 놓기 · 클릭해서 선택</h3><div class="muted" style="font-size:12.5px">.xlsx · .csv · .tsv · HTML형 .xls — 여러 개 동시 가능</div></div>
+      <textarea class="input" id="paste-area" rows="4" style="width:100%;margin-top:12px" placeholder="엑셀에서 머리글 행까지 복사해 붙여넣기"></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-primary" data-act="paste-go">붙여넣은 내용 반영</button></div></div></div>
+  </div>
+  ${S.inbox.length ? `<div class="card" style="margin-bottom:16px;border-color:var(--amber)"><div class="card-h"><h3>확인 필요 <span class="neg" style="color:var(--amber)">${S.inbox.length}</span></h3><span class="muted" style="font-size:12px">폴더에서 들어온 처음 보는 양식 — 한 번 열 매핑을 확인하면 다음부터 자동 반영</span></div>
+    <table class="tbl"><tbody>${S.inbox.map(i => `<tr><td><b>${esc(i.name)}</b><div class="sub-t">${esc(i.reason)}</div></td><td class="mono faint">${fmtDT(i.at)}</td><td style="text-align:right;white-space:nowrap"><button class="btn btn-sm btn-primary" data-act="inbox-open" data-k="${esc(i.key)}">열 확인 후 반영</button> <button class="btn btn-sm btn-ghost" data-act="inbox-drop" data-k="${esc(i.key)}">무시</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+  <div class="card"><div class="card-h"><h3>기억된 양식 <span class="faint">${T.length}</span></h3><span class="muted" style="font-size:12px">머리글 구성이 같으면 자동 반영 · 파일 이름은 달라도 됩니다</span></div>
+    ${T.length ? `<table class="tbl"><thead><tr><th>양식 (처음 등록한 파일)</th><th>유형</th><th>인식 열</th><th class="r">사용</th><th>최근 사용</th><th></th></tr></thead><tbody>${T.map(t => `<tr><td><b>${esc(t.name)}</b><div class="sub-t">${esc((t.headers || []).join(' · ').slice(0, 120))}</div></td>
+      <td><span class="badge nodot ${t.kind === 'snapshot' ? 'b-acc' : 'b-info'}">${t.kind === 'snapshot' ? (t.full ? '잔고(전체)' : '잔고(부분)') : '입출고'}</span></td>
+      <td class="muted" style="font-size:12px">${Object.keys(t.map).map(k => FIELDS.find(f => f.key === k).label.split(' ')[0]).join(', ')}</td><td class="num">${t.uses || 0}</td><td class="mono faint">${t.lastUsed ? fmtDT(t.lastUsed) : '-'}</td>
+      <td style="text-align:right"><button class="btn btn-sm btn-ghost btn-danger" data-act="tpl-del" data-s="${esc(t.sig)}">잊기</button></td></tr>`).join('')}</tbody></table>`
+      : `<div class="empty" style="padding:28px">아직 기억된 양식이 없습니다. 양식을 처음 넣을 때 열 매핑을 확인하면 여기에 저장됩니다.</div>`}</div>
   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
-    <div class="note"><b>거래내역 양식</b> — 일자 · 구분(입고/출고/설정/해지…) · 계좌 · 종목코드 · 종목명 · 수량 · (참조번호). 구분 대신 <b>입고수량/출고수량</b> 열을 따로 두거나, 구분 없이 <b>부호 있는 수량</b>(출고는 음수)을 써도 됩니다. 이미 반영된 동일 거래(일자·계좌·종목·수량·참조번호)는 자동으로 건너뜁니다.</div>
-    <div class="note"><b>잔고(스냅샷) 양식</b> — 기준일 · 계좌 · 종목코드 · 종목명 · 보유수량. 해당 기준일 장마감 잔고로 확정되며, 그 이전 거래는 이 잔고로 대체됩니다. <b>전체 잔고</b>로 올리면 파일에 없는 종목은 0으로 간주하고, 계산 잔고와 다르면 <a href="#/validation">검증·대사</a>에 차이가 표시됩니다.</div>
+    <div class="note"><b>잔고 양식</b> — (기준일) · 계좌 · 상품구분 · 종목코드 · 종목명 · 수량/금액. 그 시점 보유를 확정합니다. <b>업로드 시점 잔고</b>로 올리면 이후 들어오는 같은 날 입·출고가 계속 가감되고, <b>장마감 잔고</b>면 그날 거래는 포함된 것으로 봅니다. 새 잔고와 계산 잔고가 다르면 <a href="#/validation">검증·대사</a>에 표시됩니다.</div>
+    <div class="note"><b>입출고 양식</b> — 일자 · 구분(입고/출고/설정/해지/입금/출금…) · 계좌 · 상품구분 · 종목코드 · 종목명 · 수량/금액. 상품구분이 <b>예금</b>이면 종목코드·종목명이 없어도 정상 처리(계좌 + 예금종류 + 통화로 관리)합니다. 같은 거래를 다시 넣어도 자동으로 건너뜁니다.</div>
   </div>`;
+};
+
+VIEWS.history = () => `<div class="ph"><div><h1>변동 이력</h1><p>양식이 들어올 때마다 어떤 포지션이 얼마나 바뀌었는지 기록합니다. 잘못 들어온 건은 되돌릴 수 있습니다.</p></div></div>
+  ${S.batches.length ? `<div class="card"><ul class="feed full">${S.batches.slice().reverse().map(b => feedItem(b, 30)).join('')}</ul></div>` : `<div class="card"><div class="empty"><h3>아직 변동 이력이 없습니다</h3></div></div>`}`;
 
 VIEWS.ledger = () => {
   const accts = [...new Set(S.movements.map(m => m.account))].sort();
   const L = UI.lg;
   return `
-  <div class="ph"><div><h1>거래 원장</h1><p>반영된 모든 거래내역과 잔고 스냅샷 원본입니다.</p></div>
+  <div class="ph"><div><h1>거래 원장</h1><p>반영된 모든 입·출고 내역과 잔고 원본입니다.</p></div>
     <div class="acts"><button class="btn" data-act="manual">${ic('plus')}수기 조정</button><button class="btn" data-act="export-ledger">${ic('down')}CSV 내보내기</button></div></div>
-  <div class="tabs"><a class="${L.tab === 'mv' ? 'on' : ''}" data-act="lgtab" data-t="mv">거래내역 <span class="faint">${S.movements.length}</span></a><a class="${L.tab === 'snap' ? 'on' : ''}" data-act="lgtab" data-t="snap">잔고 스냅샷 <span class="faint">${S.snapshots.length}</span></a></div>
+  <div class="tabs"><a class="${L.tab === 'mv' ? 'on' : ''}" data-act="lgtab" data-t="mv">입·출고 <span class="faint">${S.movements.length}</span></a><a class="${L.tab === 'snap' ? 'on' : ''}" data-act="lgtab" data-t="snap">잔고 <span class="faint">${S.snapshots.length}</span></a></div>
   <div class="toolbar">
     <label class="inline-field">기간 <input type="date" class="input" data-bind="lg.from" value="${L.from}"> ~ <input type="date" class="input" data-bind="lg.to" value="${L.to}"></label>
     <select class="select input" data-bind="lg.acct"><option value="">전체 계좌</option>${accts.map(a => `<option ${a === L.acct ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
@@ -853,7 +1172,7 @@ function ledgerRows() {
   const L = UI.lg, q = L.q.trim().toLowerCase(), bm = idx().bmap;
   const list = L.tab === 'mv' ? S.movements : S.snapshots;
   return list.filter(m => (!L.from || m.date >= L.from) && (!L.to || m.date <= L.to) && (!L.acct || m.account === L.acct) &&
-      (!q || [m.code, m.name, m.type, m.ref, m.memo, (bm.get(m.b) || {}).fileName].some(s => (s || '').toLowerCase().includes(q))))
+      (!q || [m.code, m.name, m.cls, m.type, m.ref, m.memo, (bm.get(m.b) || {}).fileName].some(s => (s || '').toLowerCase().includes(q))))
     .slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.seq - a.seq || a.row - b.row));
 }
 function renderLedgerTable() {
@@ -861,59 +1180,48 @@ function renderLedgerTable() {
   const rows = ledgerRows(), PS = 100, L = UI.lg, bm = idx().bmap;
   const pages = Math.max(1, Math.ceil(rows.length / PS)); if (L.page >= pages) L.page = pages - 1;
   const pg = rows.slice(L.page * PS, (L.page + 1) * PS);
-  const srcOf = m => { const b = bm.get(m.b); return b ? (b.kind === 'manual' ? '수기 입력' : `${b.fileName}:${m.row}행`) : ''; };
+  const srcOf = m => { const b = bm.get(m.b); return b ? (b.source === 'manual' ? '수기 입력' : `${b.fileName}:${m.row}행`) : ''; };
   if (!rows.length) { el.innerHTML = `<div class="card"><div class="empty"><h3>표시할 내역이 없습니다</h3></div></div>`; return; }
-  el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>일자</th><th>계좌</th><th>종목코드</th><th>종목명</th>${L.tab === 'mv' ? '<th>구분</th><th class="r">증감 수량</th><th>참조번호</th>' : '<th class="r">잔고 수량</th><th class="r">합산 행</th>'}<th>출처</th><th></th></tr></thead><tbody>` +
-    pg.map(m => { const q = BigInt(m.q); return `<tr><td class="mono">${m.date}</td><td>${esc(m.account)}</td><td class="code click" data-act="drill" data-k="${esc(KEY(m.account, m.code))}" style="cursor:pointer;text-decoration:underline dotted var(--faint)">${esc(m.code)}</td><td>${esc(m.name)}</td>` +
+  el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>일자</th><th>계좌</th><th>종목 / 예금</th><th>상품구분</th>${L.tab === 'mv' ? '<th>구분</th><th class="r">증감</th><th>참조번호</th>' : '<th class="r">잔고</th><th class="r">합산 행</th>'}<th>출처</th><th></th></tr></thead><tbody>` +
+    pg.map(m => { const q = BigInt(m.q); return `<tr><td class="mono">${m.date}</td><td>${esc(m.account)}</td><td class="click" data-act="drill" data-k="${esc(KEY(m.account, m.code))}" style="cursor:pointer">${instCell({...m, dep:m.dep || isDeposit(m.cls)})}</td><td class="muted">${esc(m.cls)}</td>` +
       (L.tab === 'mv' ? `<td>${esc(m.type)}</td><td class="num ${qtyCls(q)}">${fmtQty(q, true)}</td><td class="mono faint">${esc(m.ref)}</td>` : `<td class="num">${fmtQty(q)}</td><td class="num faint">${m.lines || 1}</td>`) +
       `<td class="faint" style="font-size:12px">${esc(srcOf(m))}</td><td><button class="btn btn-sm btn-ghost btn-danger" data-act="del-row" data-id="${m.id}" data-t="${L.tab}" title="이 행 삭제">${ic('x')}</button></td></tr>`; }).join('') +
     `</tbody></table></div><div class="pager"><span>${rows.length.toLocaleString()}건 중 ${(L.page * PS + 1).toLocaleString()}–${Math.min(rows.length, (L.page + 1) * PS).toLocaleString()}</span><span style="display:flex;gap:6px"><button class="btn btn-sm" data-act="lgpage" data-d="-1" ${L.page ? '' : 'disabled'}>이전</button><span style="padding:3px 6px">${L.page + 1} / ${pages}</span><button class="btn btn-sm" data-act="lgpage" data-d="1" ${L.page < pages - 1 ? '' : 'disabled'}>다음</button></span></div>`;
 }
 
-VIEWS.batches = () => {
-  const list = S.batches.slice().reverse();
-  return `<div class="ph"><div><h1>업로드 이력</h1><p>업로드 단위로 반영 내역을 확인하고, 잘못 올린 파일은 통째로 되돌릴 수 있습니다.</p></div></div>
-  ${list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>업로드 일시</th><th>파일 / 시트</th><th>유형</th><th class="r">반영</th><th class="r">중복 제외</th><th class="r">오류 행</th><th>상태</th><th></th></tr></thead><tbody>
-  ${list.map(b => `<tr><td class="mono">${fmtDT(b.importedAt)}</td><td><div>${esc(b.kind === 'manual' ? '수기 입력' : b.fileName)}</div><div class="sub-t">${esc(b.sheet || '')}${b.kind === 'snapshot' ? ' · 기준일 ' + Object.keys(b.cover || {}).join(', ') : ''}</div></td>
-    <td><span class="badge nodot ${b.kind === 'snapshot' ? 'b-acc' : b.kind === 'manual' ? 'b-warn' : 'b-info'}">${kindLabel(b)}</span></td><td class="num">${b.rows}</td><td class="num faint">${(b.notes && b.notes.dup) || 0}</td><td class="num ${b.errorCount ? 'neg' : 'faint'}">${b.errorCount || 0}</td>
-    <td>${b.errorCount ? '<span class="badge b-warn">일부 오류</span>' : '<span class="badge b-ok">반영 완료</span>'}</td>
-    <td style="text-align:right;white-space:nowrap">${b.errorCount ? `<button class="btn btn-sm" data-act="batch-errs" data-id="${b.id}">오류 보기</button> ` : ''}<button class="btn btn-sm btn-danger" data-act="del-batch" data-id="${b.id}">되돌리기</button></td></tr>`).join('')}
-  </tbody></table></div>` : `<div class="card"><div class="empty"><h3>업로드 이력이 없습니다</h3><button class="btn btn-primary" data-act="pick-file">양식 업로드</button></div></div>`}`;
-};
-
 VIEWS.validation = () => {
   const v = validation(); const t = UI.vtab;
   const tabs = [['mism', '대사 불일치', v.mism.length], ['neg', '음수 잔고', v.negs.length], ['err', '양식 오류 행', v.errTotal]];
   let body = '';
-  if (t === 'mism') body = v.mism.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>스냅샷 기준일</th><th>계좌</th><th>종목</th><th class="r">계산 잔고</th><th class="r">스냅샷 잔고</th><th class="r">차이</th><th>출처</th></tr></thead><tbody>` +
-    v.mism.map(({e, x}) => `<tr class="click" data-act="drill" data-k="${esc(e.key)}"><td class="mono">${x.date}</td><td>${esc(e.account)}</td><td><span class="code">${esc(e.code)}</span> <span class="sub-t">${esc(e.name)}</span></td><td class="num">${fmtQty(x.expected)}</td><td class="num">${fmtQty(x.q)}${x.implicit ? ' <span class="badge b-warn nodot">미기재→0</span>' : ''}</td><td class="num ${qtyCls(x.diff)}"><b>${fmtQty(x.diff, true)}</b></td><td class="faint" style="font-size:12px">${esc(x.src)}</td></tr>`).join('') + '</tbody></table></div>'
-    : okBox('모든 잔고 스냅샷이 계산 잔고와 일치합니다.', '이전 잔고 + 거래내역으로 계산한 수량과 새로 올린 잔고 양식의 수량을 종목·계좌별로 비교합니다.');
-  if (t === 'neg') body = v.negs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>최초 발생일</th><th>계좌</th><th>종목</th><th class="r">발생 시점 잔고</th><th>원인 거래</th></tr></thead><tbody>` +
-    v.negs.map(({e, x}) => `<tr class="click" data-act="drill" data-k="${esc(e.key)}"><td class="mono">${x.date}</td><td>${esc(e.account)}</td><td><span class="code">${esc(e.code)}</span> <span class="sub-t">${esc(e.name)}</span></td><td class="num neg">${fmtQty(x.bal)}</td><td class="faint" style="font-size:12px">${x.t === 'm' ? esc((x.type || '') + ' ' + fmtQty(x.q, true) + ' · ' + x.src) : '스냅샷 ' + esc(x.src)}</td></tr>`).join('') + '</tbody></table></div>'
-    : okBox('음수 잔고가 발생한 종목이 없습니다.', '출고가 보유수량을 초과하면(입고 누락·중복 출고 의심) 여기에 표시됩니다.');
+  if (t === 'mism') body = v.mism.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>잔고 기준일</th><th>계좌</th><th>종목 / 예금</th><th class="r">계산 잔고</th><th class="r">양식 잔고</th><th class="r">차이</th><th>출처</th></tr></thead><tbody>` +
+    v.mism.map(({e, x}) => `<tr class="click" data-act="drill" data-k="${esc(e.key)}"><td class="mono">${x.date}</td><td>${esc(e.account)}</td><td>${instCell(e)}</td><td class="num">${fmtQty(x.expected)}</td><td class="num">${fmtQty(x.q)}${x.implicit ? ' <span class="badge b-warn nodot">미기재→0</span>' : ''}</td><td class="num ${qtyCls(x.diff)}"><b>${fmtQty(x.diff, true)}</b></td><td class="faint" style="font-size:12px">${esc(x.src)}</td></tr>`).join('') + '</tbody></table></div>'
+    : okBox('모든 잔고 양식이 계산 잔고와 일치합니다.', '이전 잔고 + 입·출고로 계산한 수량과 새로 들어온 잔고 양식을 계좌·종목별로 비교합니다.');
+  if (t === 'neg') body = v.negs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>최초 발생일</th><th>계좌</th><th>종목 / 예금</th><th class="r">발생 시점 잔고</th><th>원인</th></tr></thead><tbody>` +
+    v.negs.map(({e, x}) => `<tr class="click" data-act="drill" data-k="${esc(e.key)}"><td class="mono">${x.date}</td><td>${esc(e.account)}</td><td>${instCell(e)}</td><td class="num neg">${fmtQty(x.bal)}</td><td class="faint" style="font-size:12px">${x.t === 'm' ? esc((x.type || '') + ' ' + fmtQty(x.q, true) + ' · ' + x.src) : '잔고 ' + esc(x.src)}</td></tr>`).join('') + '</tbody></table></div>'
+    : okBox('음수 잔고가 발생한 포지션이 없습니다.', '출고가 보유를 초과하면(입고 누락·중복 출고 의심) 여기에 표시됩니다.');
   if (t === 'err') body = v.errs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>파일</th><th class="r">행</th><th>사유</th><th>원본 내용</th></tr></thead><tbody>` +
-    v.errs.map(r => `<tr><td>${esc(r.b.fileName)}</td><td class="num">${r.row}</td><td class="neg">${esc(r.msg)}</td><td class="faint mono" style="font-size:11.5px">${esc(r.raw)}</td></tr>`).join('') + '</tbody></table></div><div class="pager"><span>오류 행은 계산에서 제외되었습니다. 양식을 수정해 다시 올리면 정상 행만 추가 반영됩니다(중복 자동 제외).</span></div>'
+    v.errs.map(r => `<tr><td>${esc(r.b.fileName)}</td><td class="num">${r.row}</td><td class="neg">${esc(r.msg)}</td><td class="faint mono" style="font-size:11.5px">${esc(r.raw)}</td></tr>`).join('') + '</tbody></table></div><div class="pager"><span>오류 행은 계산에서 제외되었습니다. 양식을 고쳐 다시 넣으면 정상 행만 추가 반영됩니다(중복 자동 제외).</span></div>'
     : okBox('반영에서 제외된 오류 행이 없습니다.', '날짜·수량·구분을 해석할 수 없는 행은 계산에서 제외되고 여기에 기록됩니다.');
-  return `<div class="ph"><div><h1>검증 · 대사</h1><p>보유 수량의 정확성을 확인하기 위한 자동 점검 결과입니다.</p></div></div>
+  return `<div class="ph"><div><h1>검증 · 대사</h1><p>보유 수량이 정확한지 자동으로 점검한 결과입니다.</p></div></div>
     <div class="tabs">${tabs.map(([k, l, n]) => `<a class="${t === k ? 'on' : ''}" data-act="vtab" data-t="${k}">${l} <span class="${n ? 'neg' : 'faint'}">${n}</span></a>`).join('')}</div>${body}`;
 };
 const okBox = (h, p) => `<div class="card"><div class="empty"><div style="color:var(--green);width:36px;height:36px;margin:0 auto">${ic('validation', 1.6)}</div><h3>${h}</h3><p>${p}</p></div></div>`;
 
 VIEWS.settings = () => `
-  <div class="ph"><div><h1>설정</h1><p>구분 키워드, 데이터 백업/복원을 관리합니다.</p></div></div>
-  <div class="grid" style="grid-template-columns:1fr 1fr">
-    <div class="card"><div class="card-h"><h3>입고(+) 구분 키워드</h3><span class="badge b-ok nodot">+ 증가</span></div><div class="card-b">
-      <textarea class="input" id="kw-plus" rows="7" style="width:100%">${esc(S.settings.plus.join(', '))}</textarea></div></div>
-    <div class="card"><div class="card-h"><h3>출고(−) 구분 키워드</h3><span class="badge b-err nodot">− 감소</span></div><div class="card-b">
-      <textarea class="input" id="kw-minus" rows="7" style="width:100%">${esc(S.settings.minus.join(', '))}</textarea></div></div>
+  <div class="ph"><div><h1>설정</h1><p>구분·예금 키워드, 자동반영 주기, 데이터 백업을 관리합니다.</p></div><div class="acts"><button class="btn btn-primary" data-act="kw-save">저장</button></div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="card"><div class="card-h"><h3>입고(+) 구분</h3><span class="badge b-ok nodot">+ 증가</span></div><div class="card-b"><textarea class="input" id="kw-plus" rows="7" style="width:100%">${esc(S.settings.plus.join(', '))}</textarea></div></div>
+    <div class="card"><div class="card-h"><h3>출고(−) 구분</h3><span class="badge b-err nodot">− 감소</span></div><div class="card-b"><textarea class="input" id="kw-minus" rows="7" style="width:100%">${esc(S.settings.minus.join(', '))}</textarea></div></div>
+    <div class="card"><div class="card-h"><h3>예금 상품구분</h3><span class="badge b-ok nodot">코드 불필요</span></div><div class="card-b"><textarea class="input" id="kw-dep" rows="7" style="width:100%">${esc(S.settings.deposit.join(', '))}</textarea></div></div>
   </div>
-  <div class="note" style="margin:12px 0 16px;display:flex;justify-content:space-between;align-items:center;gap:12px"><span>구분 값이 키워드와 <b>정확히 일치</b>하면 우선 적용하고, 아니면 <b>가장 긴 키워드</b>를 포함하는 쪽으로 판정합니다. 양쪽이 같은 길이로 걸리면(예: '반환수령') 오류로 처리하므로 정확한 값을 추가하세요. 변경 사항은 이후 업로드부터 적용됩니다.</span>
-    <span style="display:flex;gap:8px"><button class="btn btn-ghost" data-act="kw-reset">기본값</button><button class="btn btn-primary" data-act="kw-save">저장</button></span></div>
+  <div class="note" style="margin:12px 0 16px">구분 값이 키워드와 <b>정확히 일치</b>하면 우선 적용하고, 아니면 <b>가장 긴 키워드</b>를 포함하는 쪽으로 판정합니다. 양쪽이 같은 길이로 걸리면(예: '반환수령') 추측하지 않고 오류로 처리하니 정확한 값을 추가하세요. 상품구분에 <b>예금 키워드</b>가 포함되면 종목코드·종목명 없이도 <b>계좌 + 예금종류(+통화)</b>로 포지션을 관리합니다. 변경 사항은 이후 들어오는 양식부터 적용됩니다. <a data-act="kw-reset" style="cursor:pointer">기본값으로</a></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+  <div class="card"><div class="card-h"><h3>폴더 자동 반영 주기</h3></div><div class="card-b"><select class="select input" id="poll-sec">${[5, 10, 30, 60].map(s => `<option value="${s}" ${+S.settings.pollSec === s ? 'selected' : ''}>${s}초마다 확인</option>`).join('')}</select></div></div>
   <div class="card"><div class="card-h"><h3>데이터 관리</h3></div><div class="card-b">
-    <dl class="kv" style="margin:0 0 16px"><dt>저장 위치</dt><dd>이 PC · 이 브라우저(localStorage) — 다른 PC/브라우저와 자동 공유되지 않습니다</dd>
-      <dt>저장 용량</dt><dd>${(storageBytes() / 1024).toFixed(1)} KB · 업로드 ${S.batches.length}건 · 거래 ${S.movements.length}건 · 스냅샷 ${S.snapshots.length}건</dd></dl>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="backup">${ic('down')}JSON 백업 내려받기</button><button class="btn" data-act="restore">백업 복원</button><button class="btn" data-act="sample">샘플 데이터 추가</button><span style="flex:1"></span><button class="btn btn-danger" data-act="reset">전체 데이터 초기화</button></div>
-  </div></div>`;
+    <dl class="kv" style="margin:0 0 14px"><dt>저장 위치</dt><dd>이 PC · 이 브라우저(localStorage) — 같은 PC의 다른 탭과는 실시간 동기화</dd>
+      <dt>저장 용량</dt><dd>${(storageBytes() / 1024).toFixed(1)} KB · 반영 ${S.batches.length}건 · 입출고 ${S.movements.length} · 잔고 ${S.snapshots.length} · 양식 ${Object.keys(S.templates).length}</dd></dl>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="backup">${ic('down')}JSON 백업</button><button class="btn" data-act="restore">백업 복원</button><button class="btn" data-act="sample">샘플 추가</button><span style="flex:1"></span><button class="btn btn-danger" data-act="reset">전체 초기화</button></div>
+  </div></div></div>`;
 
 /* ------------------------------ 모달 ------------------------------ */
 let closeModal = null;
@@ -921,50 +1229,47 @@ function openModal(html, {wide = false, drawer = false, onClose} = {}) {
   closeModal && closeModal();
   const root = $('#modal-root');
   root.innerHTML = drawer ? `<div class="drawer-bg" data-act="close"></div><div class="drawer">${html}</div>` : `<div class="modal-bg" data-act="close-bg"><div class="modal ${wide ? 'wide' : ''}">${html}</div></div>`;
-  const esc_ = e => { if (e.key === 'Escape') closeModal(); };
+  const esc_ = e => { if (e.key === 'Escape') (IMP ? ACT['imp-cancel']() : closeModal()); };
   document.addEventListener('keydown', esc_);
   closeModal = () => { root.innerHTML = ''; document.removeEventListener('keydown', esc_); closeModal = null; onClose && onClose(); };
 }
-function toast(msg, kind = 'ok') {
+function toast(msg, kind = 'ok', action) {
   const t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = `<i></i><div>${esc(msg)}</div>`;
-  $('#toasts').appendChild(t); setTimeout(() => t.remove(), kind === 'err' ? 7000 : 3800);
+  if (action) { const b = document.createElement('button'); b.className = 'btn btn-sm'; b.textContent = action.label; b.onclick = () => { t.remove(); action.fn(); }; t.appendChild(b); }
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), action ? 9000 : kind === 'err' ? 7000 : 4000);
 }
-
 function openDrill(key) {
   const e = idx().keys.get(key); if (!e) return;
-  const ev = timeline(e).filter(x => x.date <= UI.asOf);
-  const now = balanceAt(e, UI.asOf);
-  openModal(`<div class="modal-h"><div><h2><span class="mono">${esc(e.code)}</span> ${esc(e.name)}</h2><div class="muted" style="font-size:12.5px">${esc(e.account)}${e.cls ? ' · ' + esc(e.cls) : ''}</div></div><button class="btn icon-btn btn-ghost" data-act="close">${ic('x')}</button></div>
+  const T = today(), ev = timeline(e), now = balanceAt(e, T), fut = balanceAt(e, MAX_DATE);
+  openModal(`<div class="modal-h"><div><h2>${e.dep ? esc(e.name || e.cls) + (e.ccy ? ' <span class="mono faint">' + esc(e.ccy) + '</span>' : '') : `<span class="mono">${esc(e.code)}</span> ${esc(e.name)}`}</h2><div class="muted" style="font-size:12.5px">${esc(e.account)}${e.cls ? ' · ' + esc(e.cls) : ''}</div></div><button class="btn icon-btn btn-ghost" data-act="close">${ic('x')}</button></div>
     <div class="modal-b">
       <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
-        <div class="card kpi"><div class="l">기준일 보유수량</div><div class="v" style="font-size:22px">${fmtQty(now.q)}</div><div class="s">${UI.asOf} 장마감</div></div>
-        <div class="card kpi"><div class="l">잔고 기준</div><div class="v" style="font-size:18px">${now.base ? '스냅샷 ' + now.base.date : '거래 누적'}</div><div class="s">${now.base ? fmtQty(now.base.q) + ' + 이후 거래 ' + now.cnt + '건' : '전체 거래 ' + now.cnt + '건 합산'}</div></div>
-        <div class="card kpi"><div class="l">최근 변동일</div><div class="v" style="font-size:18px">${now.last || '-'}</div><div class="s">기준일 이후 내역 ${timeline(e).length - ev.length}건 별도</div></div>
+        <div class="card kpi"><div class="l">현재 보유</div><div class="v" style="font-size:22px">${fmtQty(now.q)}</div><div class="s">${T} 기준</div></div>
+        <div class="card kpi"><div class="l">잔고 기준</div><div class="v" style="font-size:17px">${now.base ? '잔고 ' + now.base.date : '입·출고 누적'}</div><div class="s">${now.base ? fmtQty(now.base.q) + ' + 이후 ' + now.cnt + '건' : now.cnt + '건 합산'}</div></div>
+        <div class="card kpi"><div class="l">예정 보유</div><div class="v" style="font-size:22px">${fmtQty(fut.q)}</div><div class="s">${fut.q !== now.q ? '결제예정 ' + fmtQty(fut.q - now.q, true) : '결제예정 없음'}</div></div>
       </div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>일자</th><th>구분</th><th class="r">증감</th><th class="r">잔고</th><th>내용 / 출처</th></tr></thead><tbody>
-      ${ev.map(x => x.t === 's' ? `<tr class="snap"><td class="mono">${x.date}</td><td><span class="badge b-acc nodot">잔고 확정</span></td><td class="num ${x.hasPrior && x.diff !== 0n ? 'neg' : 'faint'}">${x.hasPrior ? (x.diff === 0n ? '대사 일치' : '차이 ' + fmtQty(x.diff, true)) : '기초'}</td><td class="num"><b>${fmtQty(x.bal)}</b></td><td class="faint" style="font-size:12px">${x.implicit ? '전체 잔고에 미기재 → 0 간주 · ' : ''}${esc(x.src)}</td></tr>`
-        : `<tr><td class="mono">${x.date}</td><td>${esc(x.type)}</td><td class="num ${qtyCls(x.q)}">${fmtQty(x.q, true)}</td><td class="num ${x.bal < 0n ? 'neg' : ''}">${fmtQty(x.bal)}</td><td class="faint" style="font-size:12px">${x.ref ? '#' + esc(x.ref) + ' · ' : ''}${x.memo ? esc(x.memo) + ' · ' : ''}${esc(x.src)}</td></tr>`).reverse().join('') || '<tr><td colspan="5" class="empty">기준일까지 내역이 없습니다.</td></tr>'}
+      ${ev.map(x => x.t === 's' ? `<tr class="snap"><td class="mono">${x.date}</td><td><span class="badge b-acc nodot">잔고 확정${x.cut === 'time' ? '·시점' : ''}</span></td><td class="num ${x.hasPrior && x.diff !== 0n ? 'neg' : 'faint'}">${x.hasPrior ? (x.diff === 0n ? '대사 일치' : '차이 ' + fmtQty(x.diff, true)) : '기초'}</td><td class="num"><b>${fmtQty(x.bal)}</b></td><td class="faint" style="font-size:12px">${x.implicit ? '전체 잔고에 미기재 → 0 간주 · ' : ''}${esc(x.src)}</td></tr>`
+        : `<tr style="${x.date > T ? 'opacity:.6' : ''}"><td class="mono">${x.date}${x.date > T ? ' <span class="badge b-info nodot">예정</span>' : ''}</td><td>${esc(x.type)}</td><td class="num ${qtyCls(x.q)}">${fmtQty(x.q, true)}</td><td class="num ${x.bal < 0n ? 'neg' : ''}">${fmtQty(x.bal)}</td><td class="faint" style="font-size:12px">${x.ref ? '#' + esc(x.ref) + ' · ' : ''}${x.memo ? esc(x.memo) + ' · ' : ''}${esc(x.src)}</td></tr>`).reverse().join('') || '<tr><td colspan="5" class="empty">내역이 없습니다.</td></tr>'}
       </tbody></table></div></div>`, {drawer:true});
 }
 
-/* --------------------------- 업로드 다이얼로그 --------------------------- */
+/* --------------------------- 확인(매핑) 다이얼로그 --------------------------- */
 let IMP = null; const QUEUE = [];
-async function handleFiles(files) {
-  for (const f of files) QUEUE.push(f);
-  if (!IMP) nextInQueue();
-}
+function handleFiles(files) { files.forEach(f => QUEUE.push(f)); if (!IMP) nextInQueue(); }
 async function nextInQueue() {
   const f = QUEUE.shift(); if (!f) return;
   try {
     const sheets = await readFileToSheets(f);
     if (!sheets.some(s => s.rows.length)) throw new Error('내용이 비어 있습니다.');
-    IMP = newImport(f.name, sheets); renderImport();
+    if (ingest(f.name, sheets, 'upload') !== 'dialog') nextInQueue();
   } catch (e) { toast(f.name + ': ' + e.message, 'err'); nextInQueue(); }
 }
 function startPaste(text) {
   if (!text.trim()) { toast('붙여넣은 내용이 없습니다.', 'warn'); return; }
   const sheets = /<table[\s>]/i.test(text) ? parseHtmlTables(text) : [{name:'붙여넣기', rows:parseDelimited(text)}];
-  IMP = newImport('붙여넣기 ' + fmtDT(new Date().toISOString()), sheets); renderImport();
+  if (!sheets.length) { toast('표 형식을 찾지 못했습니다.', 'warn'); return; }
+  ingest('붙여넣기 ' + fmtDT(new Date().toISOString()), sheets, 'paste');
 }
 function renderImport() {
   const imp = IMP, rows = imp.sheets[imp.sheetIdx].rows, hdr = (rows[imp.headerRow] || []).map(cleanCell);
@@ -974,19 +1279,19 @@ function renderImport() {
   const colOpts = sel => `<option value="-1">— 사용 안 함 —</option>` + Array.from({length:ncol}, (_, c) => `<option value="${c}" ${sel === c ? 'selected' : ''}>${colName(c)} · ${esc((hdr[c] || '(빈 머리글)').slice(0, 18))}${sample(c) ? ' — ' + esc(sample(c).slice(0, 14)) : ''}</option>`).join('');
   const mv = imp.kind === 'movement';
   const shown = FIELDS.filter(f => mv || !['type', 'inQty', 'outQty', 'ref', 'memo'].includes(f.key));
-  const need = mv ? (imp.map.inQty >= 0 || imp.map.outQty >= 0 ? [] : ['qty']) : ['qty'];
-  const missing = need.filter(k => imp.map[k] < 0).concat(imp.map.code < 0 && imp.map.name < 0 ? ['code'] : []);
-  const n = built.notes, valid = mv ? built.recs.filter(r => !r.dup).length : built.snapAgg.size;
+  const missing = missingFields(imp);
+  const n = built.notes, valid = validCount(imp, built);
   const prev = mv ? built.recs : [...built.snapAgg.values()];
   const showErr = imp.tab === 'err';
-  openModal(`<div class="modal-h"><div><h2>양식 반영 — ${esc(imp.fileName)}</h2><div class="muted" style="font-size:12.5px">열을 자동으로 인식했습니다. 확인 후 반영하세요.</div></div><button class="btn icon-btn btn-ghost" data-act="imp-cancel">${ic('x')}</button></div>
+  const isTpl = !!imp.template;
+  openModal(`<div class="modal-h"><div><h2>양식 확인 — ${esc(imp.fileName)}</h2><div class="muted" style="font-size:12.5px">${isTpl ? '기억된 양식이지만 확인이 필요한 행이 있습니다.' : '처음 보는 양식입니다. 열을 자동으로 인식했으니 확인 후 반영하세요 — 다음부터는 바로 반영됩니다.'}</div></div><button class="btn icon-btn btn-ghost" data-act="imp-cancel">${ic('x')}</button></div>
   <div class="modal-b">
     <div class="grid" style="grid-template-columns:330px 1fr;gap:20px">
       <div>
         <div class="sec-t">양식 유형</div>
         <div class="kind-cards">
-          <div class="kind-card ${mv ? 'on' : ''}" data-act="imp-kind" data-k="movement"><b>거래내역</b><span>입고·출고 증감</span></div>
-          <div class="kind-card ${!mv ? 'on' : ''}" data-act="imp-kind" data-k="snapshot"><b>잔고 (스냅샷)</b><span>기준일 보유수량 확정</span></div>
+          <div class="kind-card ${mv ? 'on' : ''}" data-act="imp-kind" data-k="movement"><b>입·출고</b><span>보유 증감</span></div>
+          <div class="kind-card ${!mv ? 'on' : ''}" data-act="imp-kind" data-k="snapshot"><b>잔고</b><span>현재 보유 확정</span></div>
         </div>
         <div class="sec-t">원본</div>
         <div class="grid" style="grid-template-columns:1fr 110px;gap:10px">
@@ -995,37 +1300,40 @@ function renderImport() {
         </div>
         <div class="sec-t">기본값 · 옵션</div>
         <div style="display:flex;flex-direction:column;gap:10px">
-          ${!mv ? `<label class="field"><span>잔고 기준일 ${imp.map.date >= 0 ? '(일자 열이 비어있는 행에만 적용)' : ''}</span><input type="date" class="input" data-imp="snapDate" value="${imp.snapDate}"></label>
-            <label class="check"><input type="checkbox" data-imp="full" ${imp.full ? 'checked' : ''}>전체 잔고 — 파일에 없는 종목은 해당 계좌에서 0으로 간주</label>`
-          : `<label class="field"><span>일자 열이 없거나 빈 행의 일자</span><input type="date" class="input" data-imp="defaultDate" value="${imp.defaultDate}"></label>
+          ${!mv ? `<label class="field"><span>잔고 기준일 ${imp.map.date >= 0 ? '(일자 열이 빈 행에만)' : ''}</span><input type="date" class="input" data-imp="snapDate" value="${imp.snapDate}"></label>
+            <label class="field"><span>잔고 시점</span><select class="select input" data-imp="cut"><option value="time" ${imp.cut === 'time' ? 'selected' : ''}>업로드 시점 잔고 — 이후 들어오는 같은 날 입·출고 추가 반영</option><option value="eod" ${imp.cut === 'eod' ? 'selected' : ''}>장마감 잔고 — 그날 입·출고 모두 포함</option></select></label>
+            <label class="check"><input type="checkbox" data-imp="full" ${imp.full ? 'checked' : ''}>전체 잔고 — 파일에 없는 포지션은 해당 계좌에서 0으로 간주</label>`
+          : `<label class="field"><span>일자 열이 없거나 빈 행의 일자 (비우면 오늘)</span><input type="date" class="input" data-imp="defaultDate" value="${imp.defaultDate}"></label>
             <label class="check"><input type="checkbox" data-imp="skipDup" ${imp.skipDup ? 'checked' : ''}>이미 반영된 동일 거래는 건너뛰기</label>`}
           <label class="field"><span>계좌 열이 없거나 빈 행의 계좌명</span><input class="input" data-imp="defaultAccount" value="${esc(imp.defaultAccount)}" placeholder="기본계좌"></label>
           <label class="check"><input type="checkbox" data-imp="padCode" ${imp.padCode ? 'checked' : ''}>숫자 종목코드 6자리 0 채움 (5930 → 005930)</label>
+          <label class="check"><input type="checkbox" data-imp="remember" ${imp.remember ? 'checked' : ''}><b style="color:var(--text)">이 양식 기억 — 다음부터 확인 없이 바로 반영</b></label>
         </div>
       </div>
       <div style="min-width:0">
         <div class="sec-t">열 매핑</div>
-        <div class="map-grid">${shown.map(f => `<label class="field"><span>${f.label}${need.includes(f.key) || f.key === 'code' ? ' <b class="neg">*</b>' : ''}</span><select class="select input" data-map="${f.key}" style="${imp.map[f.key] >= 0 ? 'border-color:var(--accent)' : ''}">${colOpts(imp.map[f.key])}</select></label>`).join('')}</div>
+        <div class="map-grid">${shown.map(f => `<label class="field"><span>${f.label}${(f.key === 'qty' && missing.includes('qty')) || (f.key === 'code' && missing.includes('code')) ? ' <b class="neg">*</b>' : ''}</span><select class="select input" data-map="${f.key}" style="${imp.map[f.key] >= 0 ? 'border-color:var(--accent)' : ''}">${colOpts(imp.map[f.key])}</select></label>`).join('')}</div>
         ${mv && imp.map.type < 0 && imp.map.inQty < 0 && imp.map.outQty < 0 ? '<div class="note" style="margin-top:10px">구분 열이 없으므로 <b>수량의 부호</b>로 입고(+)/출고(−)를 판단합니다.</div>' : ''}
-        ${missing.length ? `<div class="note" style="margin-top:10px;border-color:var(--red);color:var(--red)">필수 열(${missing.map(k => FIELDS.find(f => f.key === k).label).join(', ')})을 지정해 주세요.</div>` : ''}
+        ${missing.length ? `<div class="note" style="margin-top:10px;border-color:var(--red);color:var(--red)">${missing.includes('qty') ? '수량/금액 열' : ''}${missing.length > 1 ? ', ' : ''}${missing.includes('code') ? '종목코드·종목명·상품구분 중 하나' : ''}를 지정해 주세요.</div>` : ''}
         <div class="sum-row" style="margin:16px 0 10px">
-          <span class="badge b-ok">반영 예정 ${valid.toLocaleString()}${mv ? '건' : '개 포지션'}</span>
+          <span class="badge b-ok">반영 예정 ${valid.toLocaleString()}${mv ? '건' : '개 잔고'}</span>
           ${built.errs.length ? `<span class="badge b-err">오류 ${built.errs.length}행</span>` : ''}
+          ${n.dep ? `<span class="badge b-info nodot">예금 ${n.dep}행 (코드 없이 처리)</span>` : ''}
           ${n.dup ? `<span class="badge b-warn">중복 제외 ${n.dup}</span>` : ''}
           ${n.total ? `<span class="badge nodot">합계행 제외 ${n.total}</span>` : ''}
           ${n.zero ? `<span class="badge nodot">수량 0 제외 ${n.zero}</span>` : ''}
-          ${n.merged ? `<span class="badge b-info nodot">동일 종목 ${n.merged}행 합산</span>` : ''}
-          ${n.abs ? `<span class="badge b-info nodot">음수 수량 ${n.abs}건은 구분 기준으로 부호 적용</span>` : ''}
+          ${n.merged ? `<span class="badge b-info nodot">동일 포지션 ${n.merged}행 합산</span>` : ''}
+          ${n.abs ? `<span class="badge b-info nodot">음수 ${n.abs}건은 구분 기준 부호 적용</span>` : ''}
         </div>
         <div class="tabs" style="margin-bottom:10px"><a class="${!showErr ? 'on' : ''}" data-act="imp-tab" data-t="preview">미리보기</a><a class="${showErr ? 'on' : ''}" data-act="imp-tab" data-t="err">오류 행 <span class="${built.errs.length ? 'neg' : 'faint'}">${built.errs.length}</span></a></div>
-        <div class="tbl-wrap" style="max-height:340px">
+        <div class="tbl-wrap" style="max-height:330px">
         ${showErr ? (built.errs.length ? `<table class="tbl"><thead><tr><th class="r">행</th><th>사유</th><th>원본</th></tr></thead><tbody>${built.errs.slice(0, 200).map(r => `<tr><td class="num">${r.row}</td><td class="neg">${esc(r.msg)}</td><td class="faint mono" style="font-size:11.5px">${esc(r.raw)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">오류 행이 없습니다.</div>')
-        : (prev.length ? `<table class="tbl"><thead><tr><th class="r">행</th><th>일자</th>${mv ? '<th>구분</th>' : ''}<th>계좌</th><th>종목코드</th><th>종목명</th><th class="r">${mv ? '증감 수량' : '잔고 수량'}</th>${mv ? '<th>참조</th>' : ''}</tr></thead><tbody>${prev.slice(0, 150).map(r => `<tr style="${r.dup ? 'opacity:.45' : ''}"><td class="num faint">${r.row}${r.lines > 1 ? ` (+${r.lines - 1})` : ''}</td><td class="mono">${r.date}</td>${mv ? `<td>${esc(r.type)}${r.dup ? ' <span class="badge b-warn nodot">중복</span>' : ''}</td>` : ''}<td>${esc(r.account)}</td><td class="code">${esc(r.code)}</td><td>${esc(r.name)}</td><td class="num ${mv ? qtyCls(r.q) : ''}">${fmtQty(r.q, mv)}</td>${mv ? `<td class="mono faint">${esc(r.ref)}</td>` : ''}</tr>`).join('')}</tbody></table>${prev.length > 150 ? `<div class="pager" style="padding:8px 14px">… 외 ${prev.length - 150}행</div>` : ''}` : '<div class="empty">반영할 행이 없습니다. 머리글 행과 열 매핑을 확인하세요.</div>')}
+        : (prev.length ? `<table class="tbl"><thead><tr><th class="r">행</th><th>일자</th>${mv ? '<th>구분</th>' : ''}<th>계좌</th><th>종목 / 예금</th><th class="r">${mv ? '증감' : '잔고'}</th>${mv ? '<th>참조</th>' : ''}</tr></thead><tbody>${prev.slice(0, 150).map(r => `<tr style="${r.dup ? 'opacity:.45' : ''}"><td class="num faint">${r.row}${r.lines > 1 ? ` (+${r.lines - 1})` : ''}</td><td class="mono">${r.date}</td>${mv ? `<td>${esc(r.type)}${r.dup ? ' <span class="badge b-warn nodot">중복</span>' : ''}</td>` : ''}<td>${esc(r.account)}</td><td>${instCell(r)}</td><td class="num ${mv ? qtyCls(r.q) : ''}">${fmtQty(r.q, mv)}</td>${mv ? `<td class="mono faint">${esc(r.ref)}</td>` : ''}</tr>`).join('')}</tbody></table>${prev.length > 150 ? `<div class="pager" style="padding:8px 14px">… 외 ${prev.length - 150}행</div>` : ''}` : '<div class="empty">반영할 행이 없습니다. 머리글 행과 열 매핑을 확인하세요.</div>')}
         </div>
       </div>
     </div>
   </div>
-  <div class="modal-f"><span class="muted" style="margin-right:auto;font-size:12px">${QUEUE.length ? `대기 중인 파일 ${QUEUE.length}개` : ''}</span><button class="btn" data-act="imp-cancel">취소</button><button class="btn btn-primary" data-act="imp-commit" ${missing.length || !valid ? 'disabled' : ''}>${valid.toLocaleString()}${mv ? '건' : '개'} 반영</button></div>`, {wide:true});
+  <div class="modal-f"><span class="muted" style="margin-right:auto;font-size:12px">${QUEUE.length ? `대기 중인 파일 ${QUEUE.length}개` : ''}</span><button class="btn" data-act="imp-cancel">취소</button><button class="btn btn-primary" data-act="imp-commit" ${missing.length || !valid ? 'disabled' : ''}>${valid.toLocaleString()}${mv ? '건' : '개'} 반영${imp.remember ? ' · 양식 기억' : ''}</button></div>`, {wide:true});
 }
 
 /* ------------------------------ 내보내기 ------------------------------ */
@@ -1038,137 +1346,146 @@ function download(name, text, type = 'text/csv;charset=utf-8') {
 const toCsv = rows => '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
 function exportHoldings() {
   const H = filteredHoldings().sort((a, b) => a.e.code.localeCompare(b.e.code) || a.e.account.localeCompare(b.e.account));
-  const head = ['기준일', '계좌', '종목코드', '종목명', '자산구분', '보유수량'].concat(UI.cmp ? ['비교일(' + UI.cmp + ') 수량', '증감'] : []).concat(['잔고기준', '최근변동일']);
-  const rows = [head].concat(H.map(h => [UI.asOf, h.e.account, codeCell(h.e.code), h.e.name, h.e.cls, plainQty(h.q)].concat(UI.cmp ? [plainQty(h.c), plainQty(h.q - h.c)] : []).concat([h.base ? '스냅샷 ' + h.base.date : '거래누적', h.last])));
+  const head = ['기준일', '계좌', '상품구분', '종목코드', '종목명', '통화', '보유수량'].concat(UI.cmp ? ['비교일(' + UI.cmp + ') 수량', '증감'] : []).concat(['잔고기준', '최근변동일']);
+  const rows = [head].concat(H.map(h => [UI.asOf, h.e.account, h.e.cls, h.e.dep ? '' : codeCell(h.e.code), h.e.name, h.e.ccy, plainQty(h.q)].concat(UI.cmp ? [plainQty(h.c), plainQty(h.q - h.c)] : []).concat([h.base ? '잔고 ' + h.base.date : '입출고누적', h.last])));
   download(`보유담보_${UI.asOf}.csv`, toCsv(rows));
+}
+function exportLive() {
+  const R = liveRows().filter(r => r.n !== 0n || r.f !== 0n).sort((a, b) => catOf(a.e).localeCompare(catOf(b.e), 'ko') || a.e.code.localeCompare(b.e.code));
+  download(`실시간담보현황_${today()}_${pad(new Date().getHours())}${pad(new Date().getMinutes())}.csv`, toCsv([['조회시각', '계좌', '상품구분', '종목코드', '종목명', '통화', '현재보유', '전일대비', '결제예정', '예정보유', '최종반영']]
+    .concat(R.map(r => [fmtDT(new Date().toISOString()), r.e.account, catOf(r.e) === '예금' ? r.e.cls : r.e.cls, r.e.dep ? '' : codeCell(r.e.code), r.e.name, r.e.ccy, plainQty(r.n), plainQty(r.d), plainQty(r.p), plainQty(r.f), r.at ? fmtDT(r.at) : '']))));
 }
 function exportLedger() {
   const L = UI.lg, rows = ledgerRows(), bm = idx().bmap;
-  const out = L.tab === 'mv' ? [['일자', '구분', '계좌', '종목코드', '종목명', '자산구분', '수량', '참조번호', '비고', '출처']].concat(rows.map(m => [m.date, m.type, m.account, codeCell(m.code), m.name, m.cls, plainQty(BigInt(m.q)), m.ref, m.memo, (bm.get(m.b) || {}).fileName || '']))
-    : [['기준일', '계좌', '종목코드', '종목명', '자산구분', '수량', '출처']].concat(rows.map(m => [m.date, m.account, codeCell(m.code), m.name, m.cls, plainQty(BigInt(m.q)), (bm.get(m.b) || {}).fileName || '']));
-  download(`${L.tab === 'mv' ? '거래원장' : '잔고스냅샷'}_${today()}.csv`, toCsv(out));
+  const out = L.tab === 'mv' ? [['일자', '구분', '계좌', '상품구분', '종목코드', '종목명', '통화', '수량', '참조번호', '비고', '출처']].concat(rows.map(m => [m.date, m.type, m.account, m.cls, m.dep ? '' : codeCell(m.code), m.name, m.ccy, plainQty(BigInt(m.q)), m.ref, m.memo, (bm.get(m.b) || {}).fileName || '']))
+    : [['기준일', '계좌', '상품구분', '종목코드', '종목명', '통화', '수량', '출처']].concat(rows.map(m => [m.date, m.account, m.cls, m.dep ? '' : codeCell(m.code), m.name, m.ccy, plainQty(BigInt(m.q)), (bm.get(m.b) || {}).fileName || '']));
+  download(`${L.tab === 'mv' ? '입출고원장' : '잔고원본'}_${today()}.csv`, toCsv(out));
 }
 
 /* ------------------------------ 샘플 ------------------------------ */
 function loadSample() {
+  const T = today(), D = n => addDays(T, n);
   const A = 'A증권 담보계좌', B = '예탁원 대차담보', C = 'B은행 RP담보';
-  const snapRows = [['기준일', '계좌', '종목코드', '종목명', '자산구분', '보유수량'],
-    ['2026-11-30', A, 'KR103502GE38', '국고채권 03250-3406', '국고채', '50,000,000,000'],
-    ['2026-11-30', A, 'KR103504GE36', '국고채권 02875-2906', '국고채', '12,500,000,000'],
-    ['2026-11-30', A, '005930', '삼성전자', '주식', '1,250,000'],
-    ['2026-11-30', B, '000660', 'SK하이닉스', '주식', '84,300'],
-    ['2026-11-30', B, 'KR6000011E57', '한국전력공사채권 1234', '특수채', '3,000,000,000'],
-    ['2026-11-30', C, 'KR103502GE38', '국고채권 03250-3406', '국고채', '20,000,000,000'],
-    ['2026-11-30', C, 'KRCASHKRW', '원화현금', '현금', '1,520,000,000.50']];
-  const mvRows = [['거래일자', '입출고구분', '계좌', '종목코드', '종목명', '자산구분', '수량', '거래번호', '비고'],
-    ['2026-12-01', '담보입고', A, 'KR103502GE38', '국고채권 03250-3406', '국고채', '5,000,000,000', 'T2612010001', '추가담보 요청'],
-    ['2026-12-02', '담보출고', A, '005930', '삼성전자', '주식', '150,000', 'T2612020004', ''],
-    ['2026-12-03', '대체입고', B, '000660', 'SK하이닉스', '주식', '12,000', 'T2612030002', ''],
-    ['2026-12-04', '담보해지', C, 'KR103502GE38', '국고채권 03250-3406', '국고채', '-7,500,000,000', 'T2612040011', '만기 해지'],
-    ['2026-12-05', '담보설정', C, 'KR103504GE36', '국고채권 02875-2906', '국고채', '4,000,000,000', 'T2612050003', '신규'],
-    ['2026-12-08', '입고', C, 'KRCASHKRW', '원화현금', '현금', '479,999,999.5', 'T2612080007', '증거금'],
-    ['2026-12-09', '출고', A, 'KR103504GE36', '국고채권 02875-2906', '국고채', '2,500,000,000', 'T2612090001', ''],
-    ['2026-12-10', '담보입고', A, '005930', '삼성전자', '주식', '30,000', 'T2612100002', ''],
-    ['합계', '', '', '', '', '', '', '', '']];
-  const i1 = newImport('샘플_잔고_20261130.csv', [{name:'잔고', rows:snapRows}]); i1.kind = 'snapshot'; i1.snapDate = '2026-11-30';
-  commitImport(i1, buildRecords(i1));
-  const i2 = newImport('샘플_거래내역_202612.csv', [{name:'거래', rows:mvRows}]);
-  commitImport(i2, buildRecords(i2));
-  save(); toast('샘플 데이터(잔고 1건 + 거래내역 8건)를 불러왔습니다.');
-  if (UI.asOf < '2026-12-10') UI.asOf = '2026-12-10';
-  render();
+  const snap = [['기준일', '계좌', '상품구분', '종목코드', '종목명', '통화', '보유수량'],
+    [D(-3), A, '국고채', 'KR103502GE38', '국고채권 03250-3406', '', '50,000,000,000'],
+    [D(-3), A, '국고채', 'KR103504GE36', '국고채권 02875-2906', '', '12,500,000,000'],
+    [D(-3), A, '주식', '005930', '삼성전자', '', '1,250,000'],
+    [D(-3), B, '주식', '000660', 'SK하이닉스', '', '84,300'],
+    [D(-3), B, '특수채', 'KR6000011E57', '한국전력공사채권 1234', '', '3,000,000,000'],
+    [D(-3), C, '국고채', 'KR103502GE38', '국고채권 03250-3406', '', '20,000,000,000'],
+    [D(-3), C, '정기예금', '', '', 'KRW', '1,520,000,000.50'],
+    [D(-3), C, '외화예금', '', '', 'USD', '2,500,000.00'],
+    ['합계', '', '', '', '', '', '']];
+  const mv = [['거래일자', '입출고구분', '계좌', '상품구분', '종목코드', '종목명', '통화', '수량', '거래번호', '비고'],
+    [D(-2), '담보입고', A, '국고채', 'KR103502GE38', '국고채권 03250-3406', '', '5,000,000,000', 'T0001', '추가담보'],
+    [D(-2), '담보출고', A, '주식', '005930', '삼성전자', '', '150,000', 'T0002', ''],
+    [D(-1), '대체입고', B, '주식', '000660', 'SK하이닉스', '', '12,000', 'T0003', ''],
+    [D(-1), '담보해지', C, '국고채', 'KR103502GE38', '국고채권 03250-3406', '', '-7,500,000,000', 'T0004', '만기 해지'],
+    [T, '입금', C, '정기예금', '', '', 'KRW', '479,999,999.5', 'T0005', '증거금 예치'],
+    [T, '담보입고', A, '주식', '005930', '삼성전자', '', '30,000', 'T0006', ''],
+    [D(2), '담보설정', C, '국고채', 'KR103504GE36', '국고채권 02875-2906', '', '4,000,000,000', 'T0007', 'T+2 결제예정']];
+  const i1 = newImport('샘플_잔고.csv', [{name:'잔고', rows:snap}], 'sample'); i1.kind = 'snapshot'; i1.snapDate = D(-3); i1.cut = 'eod'; i1.remember = false;
+  finalizeCommit(i1, buildRecords(i1), false);
+  const i2 = newImport('샘플_입출고.csv', [{name:'입출고', rows:mv}], 'sample'); i2.remember = false;
+  finalizeCommit(i2, buildRecords(i2), false);
 }
-const TPL_MV = [['일자', '구분', '계좌', '종목코드', '종목명', '자산구분', '수량', '참조번호', '비고'], ['2026-12-01', '입고', 'A증권 담보계좌', 'KR103502GE38', '국고채권 03250-3406', '국고채', '1000000000', 'T0001', ''], ['2026-12-02', '출고', 'A증권 담보계좌', '="005930"', '삼성전자', '주식', '1500', 'T0002', '']];
-const TPL_SNAP = [['기준일', '계좌', '종목코드', '종목명', '자산구분', '보유수량'], ['2026-11-30', 'A증권 담보계좌', 'KR103502GE38', '국고채권 03250-3406', '국고채', '50000000000'], ['2026-11-30', 'A증권 담보계좌', '="005930"', '삼성전자', '주식', '125000']];
+const TPL_MV = [['일자', '구분', '계좌', '상품구분', '종목코드', '종목명', '통화', '수량', '참조번호', '비고'], [today(), '입고', 'A증권 담보계좌', '국고채', 'KR103502GE38', '국고채권 03250-3406', '', '1000000000', 'T0001', ''], [today(), '출고', 'A증권 담보계좌', '주식', '="005930"', '삼성전자', '', '1500', 'T0002', ''], [today(), '입금', 'B은행 RP담보', '정기예금', '', '', 'KRW', '500000000', 'T0003', '예금은 종목코드 없이']];
+const TPL_SNAP = [['기준일', '계좌', '상품구분', '종목코드', '종목명', '통화', '보유수량'], [today(), 'A증권 담보계좌', '국고채', 'KR103502GE38', '국고채권 03250-3406', '', '50000000000'], [today(), 'A증권 담보계좌', '주식', '="005930"', '삼성전자', '', '125000'], [today(), 'B은행 RP담보', '정기예금', '', '', 'KRW', '1500000000']];
 
 /* ------------------------------ 이벤트 ------------------------------ */
 const ACT = {
   'pick-file': () => $('#file-input').click(),
   theme: () => { S.settings.theme = S.settings.theme === 'light' ? 'dark' : 'light'; save(); render(); },
   close: () => closeModal && closeModal(),
-  'close-bg': (t, e) => { if (e.target === t) closeModal(); },
+  'close-bg': (t, e) => { if (e.target === t) (IMP ? ACT['imp-cancel']() : closeModal()); },
   drill: t => openDrill(t.dataset.k),
+  'lv-cat': t => { UI.lv.cat = t.dataset.c; render(); },
+  'lv-mode': t => { UI.lv.mode = t.dataset.m; render(); },
+  'lv-expand': t => { UI.lv.mode = 'acct'; UI.lv.q = t.dataset.code; render(); },
+  'export-live': exportLive,
   group: t => { UI.group = t.dataset.g; render(); },
   toggle: t => { const o = t.dataset.o; UI.open.has(o) ? UI.open.delete(o) : UI.open.add(o); renderHoldTable(); },
   sort: t => { const k = t.dataset.k; UI.sort = {k, d:UI.sort.k === k ? -UI.sort.d : (k === 'qty' || k === 'last' ? -1 : 1)}; renderHoldTable(); },
-  'prev-day': () => { const d = new Date(UI.asOf + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); UI.cmp = d.toISOString().slice(0, 10); render(); },
+  'prev-day': () => { UI.cmp = addDays(UI.asOf, -1); render(); },
   'clear-cmp': () => { UI.cmp = ''; render(); },
   'export-hold': exportHoldings, 'export-ledger': exportLedger,
-  'tpl-mv': () => download('담보_거래내역_양식.csv', toCsv(TPL_MV)),
+  'tpl-mv': () => download('담보_입출고_양식.csv', toCsv(TPL_MV)),
   'tpl-snap': () => download('담보_잔고_양식.csv', toCsv(TPL_SNAP)),
   sample: () => loadSample(),
-  paste: () => { location.hash = '#/import'; setTimeout(() => $('#paste-area') && $('#paste-area').focus(), 50); },
   'paste-go': () => startPaste($('#paste-area').value),
+  'folder-connect': () => connectFolder(),
+  'folder-resume': () => resumeFolder(true),
+  'folder-stop': () => { if (confirm('폴더 감시를 중지할까요?')) stopWatch(); },
+  'folder-scan': () => scanFolder(),
+  'inbox-open': t => openInbox(t.dataset.k),
+  'inbox-drop': t => { S.inbox = S.inbox.filter(x => x.key !== t.dataset.k); save(); render(); },
+  'tpl-del': t => { const tp = S.templates[t.dataset.s]; if (tp && confirm(`'${tp.name}' 양식을 잊을까요? 다음에 같은 양식이 들어오면 다시 확인 창이 뜹니다.`)) { delete S.templates[t.dataset.s]; save(); render(); } },
+  undo: t => undoBatch(t.dataset.id),
   lgtab: t => { UI.lg.tab = t.dataset.t; UI.lg.page = 0; render(); },
   lgpage: t => { UI.lg.page += +t.dataset.d; renderLedgerTable(); },
   vtab: t => { UI.vtab = t.dataset.t; render(); },
   'del-row': t => {
     const list = t.dataset.t === 'mv' ? S.movements : S.snapshots; const i = list.findIndex(m => m.id === t.dataset.id); if (i < 0) return;
-    const m = list[i]; if (!confirm(`${m.date} ${m.account} ${m.code} ${fmtQty(BigInt(m.q), t.dataset.t === 'mv')} 행을 삭제할까요?`)) return;
-    list.splice(i, 1); const b = S.batches.find(x => x.id === m.b); if (b) b.rows--; save(); toast('삭제했습니다.'); render();
-  },
-  'del-batch': t => {
-    const b = S.batches.find(x => x.id === t.dataset.id); if (!b) return;
-    if (!confirm(`'${b.kind === 'manual' ? '수기 입력' : b.fileName}' 업로드(${b.rows}건)를 되돌릴까요?\n해당 업로드로 반영된 내역이 모두 삭제됩니다.`)) return;
-    S.movements = S.movements.filter(m => m.b !== b.id); S.snapshots = S.snapshots.filter(m => m.b !== b.id); S.batches = S.batches.filter(x => x !== b);
-    save(); toast('업로드를 되돌렸습니다.'); render();
+    const m = list[i]; if (!confirm(`${m.date} ${m.account} ${m.dep ? m.name : m.code} ${fmtQty(BigInt(m.q), t.dataset.t === 'mv')} 행을 삭제할까요?`)) return;
+    const pre = liveMap(); list.splice(i, 1); const b = S.batches.find(x => x.id === m.b); if (b) b.rows--; invalidate();
+    const ch = diffMaps(pre, liveMap()); S.batches.push({id:uid(), seq:++S.seq, kind:'undo', source:'undo', fileName:'행 삭제: ' + (m.dep ? m.name : m.code) + ' ' + m.date, importedAt:new Date().toISOString(), rows:0, errorCount:0, errors:[], changes:ch, changeCount:ch.length});
+    save(); toast('삭제했습니다.'); render();
   },
   'batch-errs': t => { const b = S.batches.find(x => x.id === t.dataset.id); openModal(`<div class="modal-h"><h2>오류 행 — ${esc(b.fileName)}</h2><button class="btn icon-btn btn-ghost" data-act="close">${ic('x')}</button></div><div class="modal-b"><div class="tbl-wrap" style="max-height:60vh"><table class="tbl"><thead><tr><th class="r">행</th><th>사유</th><th>원본</th></tr></thead><tbody>${(b.errors || []).map(r => `<tr><td class="num">${r.row}</td><td class="neg">${esc(r.msg)}</td><td class="faint mono" style="font-size:11.5px">${esc(r.raw)}</td></tr>`).join('')}</tbody></table></div>${b.errorCount > (b.errors || []).length ? `<div class="pager">상위 ${(b.errors || []).length}행만 저장됨 (전체 ${b.errorCount}행)</div>` : ''}</div>`, {wide:true}); },
   'imp-kind': t => { IMP.kind = t.dataset.k; renderImport(); },
   'imp-tab': t => { IMP.tab = t.dataset.t; renderImport(); },
-  'imp-cancel': () => { IMP = null; closeModal(); nextInQueue(); },
-  'imp-commit': () => {
-    const imp = IMP, built = imp._built, b = commitImport(imp, built);
-    if (!save()) { // 롤백
-      S.movements = S.movements.filter(m => m.b !== b.id); S.snapshots = S.snapshots.filter(m => m.b !== b.id); S.batches = S.batches.filter(x => x !== b); invalidate(); return;
-    }
-    IMP = null; closeModal();
-    if (imp.kind === 'snapshot' && imp.map.date < 0) UI.asOf = UI.asOf < imp.snapDate ? imp.snapDate : UI.asOf;
-    const v = validation();
-    toast(`${b.fileName}: ${b.rows.toLocaleString()}${imp.kind === 'snapshot' ? '개 포지션' : '건'} 반영${built.errs.length ? `, 오류 ${built.errs.length}행 제외` : ''}${v.mism.length ? ` · 대사 불일치 ${v.mism.length}건 확인 필요` : ''}`, built.errs.length || v.mism.length ? 'warn' : 'ok');
-    if (location.hash !== '#/holdings' && !QUEUE.length) location.hash = '#/holdings'; else render();
-    nextInQueue();
-  },
+  'imp-cancel': () => { IMP = null; closeModal && closeModal(); nextInQueue(); },
+  'imp-commit': () => { const imp = IMP; IMP = null; closeModal(); finalizeCommit(imp, imp._built, false); nextInQueue(); },
   manual: () => {
     const accts = [...new Set([...S.movements, ...S.snapshots].map(m => m.account))];
-    openModal(`<div class="modal-h"><h2>수기 조정 입력</h2><button class="btn icon-btn btn-ghost" data-act="close">${ic('x')}</button></div>
+    openModal(`<div class="modal-h"><h2>수기 조정</h2><button class="btn icon-btn btn-ghost" data-act="close">${ic('x')}</button></div>
       <div class="modal-b"><div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
-        <label class="field"><span>일자</span><input type="date" class="input" id="mn-date" value="${UI.asOf}"></label>
+        <label class="field"><span>일자</span><input type="date" class="input" id="mn-date" value="${today()}"></label>
         <label class="field"><span>구분</span><select class="select input" id="mn-dir"><option value="1">입고 (+)</option><option value="-1">출고 (−)</option></select></label>
         <label class="field" style="grid-column:1/-1"><span>계좌 / 상대방</span><input class="input" id="mn-acct" list="mn-accts" value="${esc(accts[0] || '')}"><datalist id="mn-accts">${accts.map(a => `<option value="${esc(a)}">`).join('')}</datalist></label>
-        <label class="field"><span>종목코드</span><input class="input mono" id="mn-code"></label>
+        <label class="field"><span>상품구분</span><input class="input" id="mn-cls" placeholder="예: 국고채, 주식, 정기예금"></label>
+        <label class="field"><span>통화 (예금)</span><input class="input mono" id="mn-ccy" placeholder="KRW"></label>
+        <label class="field"><span>종목코드 (예금은 비워도 됨)</span><input class="input mono" id="mn-code"></label>
         <label class="field"><span>종목명</span><input class="input" id="mn-name"></label>
-        <label class="field"><span>수량</span><input class="input mono" id="mn-qty" placeholder="1,000"></label>
-        <label class="field"><span>비고 (사유)</span><input class="input" id="mn-memo"></label>
+        <label class="field"><span>수량 / 금액</span><input class="input mono" id="mn-qty" placeholder="1,000"></label>
+        <label class="field"><span>사유</span><input class="input" id="mn-memo"></label>
       </div></div><div class="modal-f"><button class="btn" data-act="close">취소</button><button class="btn btn-primary" data-act="manual-save">반영</button></div>`);
   },
   'manual-save': () => {
-    const date = $('#mn-date').value, acct = $('#mn-acct').value.trim(), code = $('#mn-code').value.trim().toUpperCase(), q = parseQty($('#mn-qty').value), dir = BigInt($('#mn-dir').value);
-    if (!date || !acct || !code || q === null || q === 0n) { toast('일자 · 계좌 · 종목코드 · 수량을 정확히 입력하세요.', 'err'); return; }
-    const b = {id:uid(), seq:++S.seq, kind:'manual', fileName:'수기 입력', sheet:'', importedAt:new Date().toISOString(), rows:1, errorCount:0, errors:[], notes:{}};
-    const nm = $('#mn-name').value.trim() || (idx().keys.get(KEY(acct, code)) || {}).name || '';
-    S.batches.push(b); S.movements.push({id:uid(), b:b.id, seq:b.seq, row:0, date, type:dir > 0n ? '수기 입고' : '수기 출고', account:acct, code, name:nm, cls:'', q:(dir * (q < 0n ? -q : q)).toString(), ref:'', memo:$('#mn-memo').value.trim()});
-    save(); closeModal(); toast('수기 조정을 반영했습니다.'); render();
+    const v = id => $('#' + id).value.trim();
+    const rows = [['일자', '구분', '계좌', '상품구분', '종목코드', '종목명', '통화', '수량', '비고'], [v('mn-date'), $('#mn-dir').value === '1' ? '입고' : '출고', v('mn-acct'), v('mn-cls'), v('mn-code'), v('mn-name'), v('mn-ccy'), v('mn-qty'), v('mn-memo')]];
+    const imp = newImport('수기 조정', [{name:'수기', rows}], 'manual'); imp.remember = false; imp.padCode = false; imp.skipDup = false;
+    const built = buildRecords(imp);
+    if (built.errs.length || !built.recs.length) { toast(built.errs.length ? built.errs[0].msg : '수량을 확인하세요.', 'err'); return; }
+    built.recs.forEach(r => { r.type = '수기 ' + r.type; if (!r.name) r.name = (idx().keys.get(KEY(r.account, r.code)) || {}).name || ''; });
+    closeModal(); finalizeCommit(imp, built, false);
   },
-  'kw-save': () => { const sp = s => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean); S.settings.plus = sp($('#kw-plus').value); S.settings.minus = sp($('#kw-minus').value); save(); toast('구분 키워드를 저장했습니다.'); },
-  'kw-reset': () => { $('#kw-plus').value = DEFAULT_PLUS.join(', '); $('#kw-minus').value = DEFAULT_MINUS.join(', '); },
+  'kw-save': () => {
+    const sp = s => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+    S.settings.plus = sp($('#kw-plus').value); S.settings.minus = sp($('#kw-minus').value); S.settings.deposit = sp($('#kw-dep').value);
+    const ps = +$('#poll-sec').value; if (ps !== +S.settings.pollSec) { S.settings.pollSec = ps; if (FW.status === 'on') startWatch(); }
+    save(); toast('설정을 저장했습니다.'); render();
+  },
+  'kw-reset': () => { $('#kw-plus').value = DEFAULT_PLUS.join(', '); $('#kw-minus').value = DEFAULT_MINUS.join(', '); $('#kw-dep').value = DEFAULT_DEPOSIT.join(', '); },
   backup: () => download(`담보포털_백업_${today()}.json`, JSON.stringify(S), 'application/json'),
-  restore: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = async () => { try { const d = JSON.parse(await i.files[0].text()); if (!d || !Array.isArray(d.batches) || !Array.isArray(d.movements)) throw new Error(); if (!confirm('현재 데이터를 백업 파일 내용으로 교체할까요?')) return; S = d; S.snapshots = S.snapshots || []; S.settings = Object.assign(blankState().settings, S.settings || {}); save(); toast('백업을 복원했습니다.'); render(); } catch (e) { toast('올바른 백업 파일이 아닙니다.', 'err'); } }; i.click(); },
-  reset: () => { if (!confirm('모든 업로드·거래·잔고 데이터를 삭제합니다. 계속할까요?\n(먼저 JSON 백업을 권장합니다)')) return; const th = S.settings; S = blankState(); S.settings = th; save(); toast('초기화했습니다.'); render(); },
+  restore: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = async () => { try { const d = JSON.parse(await i.files[0].text()); if (!d || !Array.isArray(d.batches) || !Array.isArray(d.movements)) throw new Error(); if (!confirm('현재 데이터를 백업 파일 내용으로 교체할까요?')) return; S = normalizeState(d); save(); toast('백업을 복원했습니다.'); render(); } catch (e) { toast('올바른 백업 파일이 아닙니다.', 'err'); } }; i.click(); },
+  reset: () => { if (!confirm('모든 반영 내역·잔고·기억된 양식을 삭제합니다. 계속할까요?\n(먼저 JSON 백업을 권장합니다)')) return; const st = S.settings; S = blankState(); S.settings = st; save(); toast('초기화했습니다.'); render(); },
 };
 document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return; const f = ACT[t.dataset.act]; if (f) { if (t.tagName === 'A') e.preventDefault(); f(t, e); } });
 function setPath(path, val) { const p = path.split('.'); let o = UI; while (p.length > 1) o = o[p.shift()]; o[p[0]] = val; }
 document.addEventListener('input', e => {
-  const t = e.target;
-  if (t.dataset.bind === 'q') { UI.q = t.value; renderHoldTable(); }
-  else if (t.dataset.bind === 'lg.q') { UI.lg.q = t.value; UI.lg.page = 0; renderLedgerTable(); }
+  const t = e.target, b = t.dataset.bind;
+  if (b === 'q') { UI.q = t.value; renderHoldTable(); }
+  else if (b === 'lv.q') { UI.lv.q = t.value; renderLiveTable(); }
+  else if (b === 'lg.q') { UI.lg.q = t.value; UI.lg.page = 0; renderLedgerTable(); }
 });
 document.addEventListener('change', e => {
-  const t = e.target;
-  if (t.dataset.bind && !['q', 'lg.q'].includes(t.dataset.bind)) {
+  const t = e.target, b = t.dataset.bind;
+  if (b && !['q', 'lg.q', 'lv.q'].includes(b)) {
     const v = t.type === 'checkbox' ? t.checked : t.value;
-    if (t.dataset.bind === 'asOf' && !v) { t.value = UI.asOf; return; }
-    setPath(t.dataset.bind, v); if (t.dataset.bind.startsWith('lg.')) { UI.lg.page = 0; renderLedgerTable(); } else render();
+    if (b === 'asOf' && !v) { t.value = UI.asOf; return; }
+    setPath(b, v);
+    if (b.startsWith('lg.')) { UI.lg.page = 0; renderLedgerTable(); } else if (b.startsWith('lv.')) renderLiveTable(); else render();
   } else if (t.dataset.imp && IMP) {
     const k = t.dataset.imp;
     if (k === 'sheetIdx') setSheet(IMP, +t.value);
@@ -1182,12 +1499,17 @@ document.addEventListener('dragover', e => { e.preventDefault(); const d = $('#d
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) { const d = $('#drop-main'); d && d.classList.remove('over'); } });
 document.addEventListener('drop', e => { e.preventDefault(); const d = $('#drop-main'); d && d.classList.remove('over'); if (e.dataTransfer.files.length) handleFiles([...e.dataTransfer.files]); });
 document.addEventListener('paste', e => {
-  if (IMP || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+  if (IMP || $('#modal-root').innerHTML || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
   const html = e.clipboardData.getData('text/html'), txt = e.clipboardData.getData('text/plain');
   if (txt && txt.includes('\t')) { e.preventDefault(); startPaste(txt); } else if (html && /<table/i.test(html)) { e.preventDefault(); startPaste(html); }
 });
+// 같은 PC의 다른 탭에서 반영된 내용 실시간 동기화
+window.addEventListener('storage', e => { if (e.key !== STORE_KEY || !e.newValue) return; try { S = normalizeState(JSON.parse(e.newValue)); invalidate(); if (!IMP) render(); } catch (err) {} });
+// 시각 표시 갱신 · 자정 넘어가면 '현재 보유' 기준일 자동 전환
+setInterval(() => { $$('[data-ago]').forEach(el => el.textContent = ago(el.dataset.ago)); if (today() !== UI.day) { UI.day = today(); invalidate(); if (!IMP) render(); } }, 15000);
 window.addEventListener('hashchange', route);
 route();
+resumeFolder(false);
 </script>
 </body>
 </html>
