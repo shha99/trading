@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>담보관리 포털</title>
+<style>
+:root{
+  --bg:#0a0a0b;--side:#0f0f11;--panel:#141416;--panel2:#1b1b1f;--hover:#202025;
+  --border:#25252a;--border2:#34343b;--text:#ededf0;--muted:#9b9ba5;--faint:#6c6c76;
+  --accent:#8b5cf6;--accent2:#a78bfa;--accent-bg:rgba(139,92,246,.14);
+  --green:#3ecf8e;--green-bg:rgba(62,207,142,.12);--red:#f87171;--red-bg:rgba(248,113,113,.12);
+  --amber:#f5b84a;--amber-bg:rgba(245,184,74,.12);--blue:#60a5fa;--blue-bg:rgba(96,165,250,.12);
+  --primary-bg:#ededf0;--primary-fg:#0a0a0b;--shadow:0 12px 40px rgba(0,0,0,.55);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --mono:"SF Mono","JetBrains Mono","D2Coding",Consolas,"Liberation Mono",monospace;
+}
+[data-theme="light"]{
+  --bg:#fafafa;--side:#f4f4f5;--panel:#ffffff;--panel2:#f6f6f7;--hover:#f0f0f2;
+  --border:#e6e6e9;--border2:#d6d6db;--text:#18181b;--muted:#63636e;--faint:#9a9aa3;
+  --accent:#7c3aed;--accent2:#6d28d9;--accent-bg:rgba(124,58,237,.09);
+  --green:#0f9f6e;--green-bg:rgba(15,159,110,.1);--red:#dc2626;--red-bg:rgba(220,38,38,.08);
+  --amber:#b7791f;--amber-bg:rgba(183,121,31,.1);--blue:#2563eb;--blue-bg:rgba(37,99,235,.08);
+  --primary-bg:#18181b;--primary-fg:#ffffff;--shadow:0 12px 40px rgba(0,0,0,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:13.5px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent2);text-decoration:none}
+.mono{font-family:var(--mono);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px;text-align:right;white-space:nowrap}
+.muted{color:var(--muted)}.faint{color:var(--faint)}
+.pos{color:var(--green)}.neg{color:var(--red)}
+
+.app{display:grid;grid-template-columns:244px 1fr;height:100vh}
+.side{background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.ws{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;border-bottom:1px solid var(--border)}
+.ws-logo{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#8b5cf6,#4f46e5 55%,#06b6d4);display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.ws-name{font-weight:600;font-size:13.5px;line-height:1.2}
+.ws-sub{color:var(--faint);font-size:11.5px}
+.nav{padding:10px 8px;flex:1;overflow:auto}
+.nav-label{font-size:11px;color:var(--faint);padding:12px 10px 6px;letter-spacing:.02em}
+.nav a{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:6px;color:var(--muted);font-weight:500;cursor:pointer}
+.nav a:hover{background:var(--hover);color:var(--text)}
+.nav a.active{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+.nav a svg{width:16px;height:16px;flex:none;opacity:.9}
+.nav .cnt{margin-left:auto;font-size:11px;padding:0 6px;border-radius:999px;background:var(--red-bg);color:var(--red);font-weight:600;line-height:18px}
+.side-foot{border-top:1px solid var(--border);padding:12px 14px;font-size:11.5px;color:var(--faint)}
+.side-foot .bar{height:4px;border-radius:2px;background:var(--panel2);margin-top:6px;overflow:hidden}
+.side-foot .bar i{display:block;height:100%;background:var(--accent)}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{height:52px;flex:none;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:var(--bg)}
+.crumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:500}
+.crumb b{color:var(--text);font-weight:600}
+.crumb .sl{color:var(--border2)}
+.top-actions{display:flex;gap:8px;align-items:center}
+.content{flex:1;overflow:auto;padding:28px 32px 60px}
+.wrap{max-width:1320px;margin:0 auto}
+
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.ph h1{font-size:22px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+.ph p{margin:0;color:var(--muted)}
+.ph .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--border2);background:var(--panel);color:var(--text);font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn svg{width:15px;height:15px}
+.btn-primary{background:var(--primary-bg);color:var(--primary-fg);border-color:var(--primary-bg)}
+.btn-primary:hover{background:var(--primary-bg);opacity:.88}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-accent:hover{background:var(--accent);opacity:.88}
+.btn-danger{color:var(--red)}
+.btn-ghost{border-color:transparent;background:transparent}
+.btn-sm{height:26px;padding:0 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.icon-btn{width:32px;padding:0}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);gap:12px}
+.card-h h3{margin:0;font-size:14px;font-weight:600}
+.card-b{padding:16px 18px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
+.kpi{padding:16px 18px}
+.kpi .l{color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:26px;font-weight:600;margin-top:6px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--faint);margin-top:2px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--panel2);color:var(--muted);border:1px solid var(--border);white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.nodot::before{display:none}
+.b-ok{background:var(--green-bg);color:var(--green);border-color:transparent}
+.b-err{background:var(--red-bg);color:var(--red);border-color:transparent}
+.b-warn{background:var(--amber-bg);color:var(--amber);border-color:transparent}
+.b-info{background:var(--blue-bg);color:var(--blue);border-color:transparent}
+.b-acc{background:var(--accent-bg);color:var(--accent2);border-color:transparent}
+
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .sp{flex:1}
+.field{display:flex;flex-direction:column;gap:5px}
+.field>span{font-size:12px;color:var(--muted);font-weight:500}
+.inline-field{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.input,.select,textarea.input{height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--border2);background:var(--panel);outline:none;min-width:0}
+textarea.input{height:auto;padding:8px 10px;resize:vertical;font-family:var(--mono);font-size:12.5px}
+.input:focus,.select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.select{padding-right:28px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 14px) 14px,calc(100% - 9px) 14px;background-size:5px 5px;background-repeat:no-repeat}
+[data-theme] input[type=date]{color-scheme:dark}
+[data-theme="light"] input[type=date]{color-scheme:light}
+.search{position:relative}
+.search svg{position:absolute;left:9px;top:8px;width:16px;height:16px;color:var(--faint)}
+.search .input{padding-left:32px;width:260px}
+.check{display:inline-flex;align-items:center;gap:7px;cursor:pointer;color:var(--muted);font-size:12.5px;user-select:none}
+.check input{accent-color:var(--accent);width:14px;height:14px}
+
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tabs a{padding:8px 12px;color:var(--muted);font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--text)}
+.tabs a.on{color:var(--text);border-bottom-color:var(--text)}
+.seg{display:inline-flex;border:1px solid var(--border2);border-radius:7px;padding:2px;background:var(--panel)}
+.seg a{padding:3px 11px;border-radius:5px;color:var(--muted);cursor:pointer;font-weight:500;font-size:12.5px}
+.seg a.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border2)}
+
+.tbl-wrap{overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+table.tbl{width:100%;border-collapse:collapse}
+.tbl th{position:sticky;top:0;background:var(--panel);z-index:1;text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl th.r{text-align:right}
+.tbl th[data-act]{cursor:pointer}.tbl th[data-act]:hover{color:var(--text)}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl td.mono,.tbl td.code{white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--hover)}
+.tbl tr.click{cursor:pointer}
+.tbl tr.sub td{background:var(--panel2)}
+.tbl tr.sub td:first-child{padding-left:38px}
+.tbl tr.snap td{background:var(--accent-bg)}
+.tbl tfoot td{font-weight:600;border-top:1px solid var(--border2);background:var(--panel2)}
+.tbl .caret{display:inline-block;width:14px;color:var(--faint);transition:transform .12s}
+.tbl .caret.open{transform:rotate(90deg)}
+.code{font-family:var(--mono);font-size:12.5px;color:var(--text)}
+.sub-t{font-size:12px;color:var(--faint)}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.empty h3{color:var(--text);margin:10px 0 6px;font-size:15px}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;color:var(--muted);font-size:12.5px}
+
+.drop{border:1.5px dashed var(--border2);border-radius:12px;padding:40px 20px;text-align:center;background:var(--panel);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-bg)}
+.drop .ic{width:44px;height:44px;border-radius:10px;margin:0 auto 12px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--border)}
+.drop h3{margin:0 0 4px;font-size:15px}
+
+.events{list-style:none;margin:0;padding:0}
+.events li{display:flex;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);align-items:flex-start}
+.events li:last-child{border-bottom:none}
+.events .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--panel2);border:1px solid var(--border)}
+.events .dot svg{width:13px;height:13px}
+.events .t{font-weight:500}
+.events .m{font-size:12px;color:var(--faint)}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:5vh 20px;z-index:50;overflow:auto}
+.modal{background:var(--panel);border:1px solid var(--border2);border-radius:12px;box-shadow:var(--shadow);width:560px;max-width:100%}
+.modal.wide{width:1180px}
+.modal-h{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.modal-h h2{margin:0;font-size:16px;font-weight:600}
+.modal-b{padding:18px 20px}
+.modal-f{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--border);align-items:center}
+.drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(860px,96vw);background:var(--panel);border-left:1px solid var(--border2);box-shadow:var(--shadow);display:flex;flex-direction:column;z-index:51}
+.drawer .modal-b{overflow:auto;flex:1}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
+.kind-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kind-card{border:1px solid var(--border2);border-radius:8px;padding:11px 13px;cursor:pointer;background:var(--panel)}
+.kind-card.on{border-color:var(--accent);background:var(--accent-bg)}
+.kind-card b{display:block;font-size:13px}
+.kind-card span{font-size:12px;color:var(--muted)}
+.sum-row{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.note b{color:var(--text)}
+.sec-t{font-size:12px;font-weight:600;color:var(--muted);margin:18px 0 8px;letter-spacing:.02em}
+.sec-t:first-child{margin-top:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:13px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+
+#toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:100}
+.toast{background:var(--panel2);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;box-shadow:var(--shadow);min-width:260px;max-width:420px;display:flex;gap:10px;align-items:flex-start;animation:tin .18s ease}
+.toast i{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none;background:var(--green)}
+.toast.err i{background:var(--red)}.toast.warn i{background:var(--amber)}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--border2);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="ws">
+      <div class="ws-logo">C</div>
+      <div><div class="ws-name">담보관리 포털</div><div class="ws-sub">Collateral Management</div></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot" id="side-foot"></div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div class="crumb" id="crumb"></div>
+      <div class="top-actions">
+        <button class="btn icon-btn btn-ghost" data-act="theme" title="테마 전환"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+        <button class="btn btn-primary" data-act="pick-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>양식 업로드</button>
+      </div>
+    </header>
+    <div class="content"><div class="wrap" id="view"></div></div>
+  </main>
+</div>
+<div id="modal-root"></div>
+<div id="toasts"></div>
+<input type="file" id="file-input" accept=".xlsx,.xlsm,.csv,.tsv,.txt,.xls,.htm,.html" multiple hidden>
+
+<script>
+'use strict';
+/* =====================================================================
+   담보관리 포털 — 단일 HTML, 외부 라이브러리/네트워크 사용 없음
+   - 수량 계산은 BigInt 고정소수점(소수 6자리)으로 수행 → 부동소수 오차 없음
+   - 데이터는 이 브라우저의 localStorage에만 저장 (JSON 백업/복원 지원)
+   ===================================================================== */
+const STORE_KEY = 'collateral-portal-v1';
+const DEC = 6, SCALE = 1000000n;
+const MAX_DATE = '9999-12-31';
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmtDT = iso => { const d = new Date(iso); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const normH = h => String(h ?? '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/[\s_\-./·:+*#]/g, '');
+const cleanCell = v => String(v ?? '').replace(/^="(.*)"$/, '$1').replace(/ /g, ' ').trim();
+const TOTAL_WORDS = new Set(['합계', '소계', '총계', '누계', '합', '계', 'total', 'subtotal', 'grandtotal', 'sum']);
+
+const DEFAULT_PLUS = ['입고','담보입고','수령','담보수령','대체입고','이전입고','이관입고','설정','담보설정','추가설정','추가입고','증가','차입','in','receive','rcv'];
+const DEFAULT_MINUS = ['출고','담보출고','인출','제공','담보제공','대체출고','이전출고','이관출고','해지','담보해지','반환','감소','상환','out','deliver','dlv'];
+
+const FIELDS = [
+  {key:'date', label:'일자', syn:['일자','거래일자','거래일','기준일','기준일자','결제일','결제일자','처리일','처리일자','입출고일','입출고일자','date','tradedate','valuedate','asof','asofdate']},
+  {key:'type', label:'구분 (입고/출고)', syn:['구분','거래구분','입출고구분','유형','거래유형','거래종류','처리구분','적요','type','txntype','transactiontype','direction']},
+  {key:'account', label:'계좌 / 상대방', syn:['계좌','계좌번호','계좌명','거래상대방','상대방','상대기관','기관','기관명','보관기관','예탁기관','account','accountno','counterparty','cpty']},
+  {key:'code', label:'종목코드', syn:['종목코드','코드','표준코드','단축코드','isin','isincode','code','ticker','securityid','securitycode']},
+  {key:'name', label:'종목명', syn:['종목명','자산명','종목','증권명','name','securityname','description']},
+  {key:'cls', label:'자산구분', syn:['자산구분','담보종류','담보구분','자산종류','상품구분','증권구분','assetclass','class','category']},
+  {key:'qty', label:'수량', syn:['수량','보유수량','잔고수량','잔량','잔고','담보수량','거래수량','액면','액면금액','액면수량','quantity','qty','balance','position','nominal']},
+  {key:'inQty', label:'입고수량 (별도 열)', syn:['입고수량','입고량','수령수량','증가수량','inqty','receiveqty']},
+  {key:'outQty', label:'출고수량 (별도 열)', syn:['출고수량','출고량','인출수량','제공수량','감소수량','outqty','deliverqty']},
+  {key:'ref', label:'참조번호', syn:['참조번호','거래번호','관리번호','전표번호','일련번호','ref','reference','txnid','tradeid']},
+  {key:'memo', label:'비고', syn:['비고','메모','설명','remark','remarks','memo','note']},
+];
+
+/* ------------------------------ 저장소 ------------------------------ */
+function blankState() { return {version:1, seq:0, batches:[], movements:[], snapshots:[], settings:{plus:DEFAULT_PLUS.slice(), minus:DEFAULT_MINUS.slice(), theme:'dark'}}; }
+let S;
+try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || blankState(); } catch (e) { S = blankState(); }
+S.settings = Object.assign(blankState().settings, S.settings || {});
+function save() {
+  invalidate();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); return true; }
+  catch (e) { toast('브라우저 저장공간이 부족해 저장하지 못했습니다. 설정 › 백업 후 오래된 업로드를 정리해 주세요.', 'err'); return false; }
+}
+function storageBytes() { try { return (localStorage.getItem(STORE_KEY) || '').length * 2; } catch (e) { return 0; } }
+
+/* --------------------------- 수량/날짜 파싱 --------------------------- */
+// 문자열/숫자 → BigInt(×10^6). 천단위 콤마, (1,000) / 1,000- / △1,000 음수표기, 단위문자 처리.
+function parseQty(v) {
+  let s = cleanCell(v);
+  if (!s) return null;
+  let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1).trim(); }
+  s = s.replace(/[,\s₩$원주좌개매株]/g, '');
+  if (s.startsWith('△') || s.startsWith('▽')) { neg = !neg; s = s.slice(1); }
+  if (s.length > 1 && s.endsWith('-')) { neg = !neg; s = s.slice(0, -1); }
+  if (s.startsWith('+')) s = s.slice(1); else if (s.startsWith('-')) { neg = !neg; s = s.slice(1); }
+  if (/^[\d.]+e[+-]?\d+$/i.test(s)) { const n = Number(s); if (!isFinite(n)) return null; s = n.toFixed(DEC); }
+  const m = /^(\d*)(?:\.(\d*))?$/.exec(s);
+  if (!m || (m[1] === '' && (m[2] || '') === '')) return null;
+  let ip = m[1] || '0', fp = m[2] || '', up = false;
+  if (fp.length > DEC) { up = fp.charCodeAt(DEC) >= 53; fp = fp.slice(0, DEC); }
+  let b = BigInt(ip) * SCALE + BigInt(fp.padEnd(DEC, '0'));
+  if (up) b += 1n;
+  return neg ? -b : b;
+}
+function fmtQty(b, signed) {
+  if (b == null) return '';
+  b = BigInt(b);
+  const neg = b < 0n; if (neg) b = -b;
+  const ip = (b / SCALE).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const fp = (b % SCALE).toString().padStart(DEC, '0').replace(/0+$/, '');
+  return (neg ? '-' : (signed && b > 0n ? '+' : '')) + ip + (fp ? '.' + fp : '');
+}
+const plainQty = b => fmtQty(b).replace(/,/g, '');
+const qtyCls = b => b > 0n ? 'pos' : b < 0n ? 'neg' : 'faint';
+
+function mkDate(y, m, d) {
+  if (y < 1900 || y > 2200 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCMonth() !== m - 1) return null;
+  return y + '-' + pad(m) + '-' + pad(d);
+}
+function parseDate(v) {
+  const s = cleanCell(v);
+  if (!s) return null;
+  if (/^\d+(\.\d+)?$/.test(s)) {
+    if (s.length === 8 && !s.includes('.')) return mkDate(+s.slice(0, 4), +s.slice(4, 6), +s.slice(6, 8));
+    const n = parseFloat(s);
+    if (n > 60 && n < 80000) { const dt = new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 86400000); return mkDate(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()); }
+    return null;
+  }
+  let m = /^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/.exec(s);
+  if (m) return mkDate(+m[1], +m[2], +m[3]);
+  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/.exec(s);
+  if (m) return mkDate(+m[3], +m[1], +m[2]);
+  m = /^(\d{2})[-./](\d{1,2})[-./](\d{1,2})$/.exec(s);
+  if (m) return mkDate(2000 + +m[1], +m[2], +m[3]);
+  return null;
+}
+
+function resolveDir(t) {
+  const n = normH(t);
+  if (!n) return {err:'구분 값 없음'};
+  const P = S.settings.plus.map(normH).filter(Boolean), M = S.settings.minus.map(normH).filter(Boolean);
+  if (P.includes(n)) return {dir:1};
+  if (M.includes(n)) return {dir:-1};
+  let bp = 0, bm = 0;
+  P.forEach(k => { if (n.includes(k) && k.length > bp) bp = k.length; });
+  M.forEach(k => { if (n.includes(k) && k.length > bm) bm = k.length; });
+  if (bp > bm) return {dir:1};
+  if (bm > bp) return {dir:-1};
+  return {err: bp ? `구분 모호 '${t}' (설정에서 정확한 키워드 등록 필요)` : `미등록 구분 '${t}' (설정에서 입고/출고 키워드 등록)`};
+}
+
+/* ---------------------------- 파일 파서 ---------------------------- */
+function decodeText(u) {
+  if (u[0] === 0xEF && u[1] === 0xBB && u[2] === 0xBF) return new TextDecoder('utf-8').decode(u.subarray(3));
+  if (u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder('utf-16le').decode(u.subarray(2));
+  if (u[0] === 0xFE && u[1] === 0xFF) return new TextDecoder('utf-16be').decode(u.subarray(2));
+  try { return new TextDecoder('utf-8', {fatal:true}).decode(u); }
+  catch (e) { return new TextDecoder('euc-kr').decode(u); }
+}
+function parseDelimited(text) {
+  text = text.replace(/^﻿/, '');
+  const sample = text.split(/\r?\n/).slice(0, 30).join('\n');
+  const cands = ['\t', ',', ';', '|'].map(d => [d, sample.split(d).length]);
+  cands.sort((a, b) => b[1] - a[1]);
+  const d = cands[0][1] > 1 ? cands[0][0] : ',';
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"' && f === '') q = true;
+    else if (c === d) { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+function parseHtmlTables(text) {
+  const doc = new DOMParser().parseFromString(text, 'text/html');
+  return Array.from(doc.querySelectorAll('table')).map((t, i) => ({
+    name: '표 ' + (i + 1),
+    rows: Array.from(t.rows).map(r => { const out = []; Array.from(r.cells).forEach(c => { out.push(c.textContent.trim()); for (let k = 1; k < (c.colSpan || 1); k++) out.push(''); }); return out; })
+  })).filter(s => s.rows.length);
+}
+async function unzip(buf) {
+  const dv = new DataView(buf), u = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('엑셀(xlsx) 파일 구조를 읽을 수 없습니다.');
+  const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const files = {};
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+    files[name.toLowerCase()] = {method, csize, lho};
+    p += 46 + nl + el + cl;
+  }
+  return {
+    async text(name) {
+      const f = files[name.toLowerCase()]; if (!f) return null;
+      const l = f.lho, nl = dv.getUint16(l + 26, true), el = dv.getUint16(l + 28, true);
+      const data = u.subarray(l + 30 + nl + el, l + 30 + nl + el + f.csize);
+      let out;
+      if (f.method === 0) out = data;
+      else if (f.method === 8) {
+        if (typeof DecompressionStream === 'undefined') throw new Error('이 브라우저는 xlsx 해제를 지원하지 않습니다. 최신 Edge/Chrome을 사용하거나 CSV로 저장해 주세요.');
+        out = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      } else throw new Error('지원하지 않는 xlsx 압축 방식입니다.');
+      return new TextDecoder('utf-8').decode(out);
+    }
+  };
+}
+const xT = (el, tag) => Array.from(el.getElementsByTagNameNS('*', tag));
+const xP = s => new DOMParser().parseFromString(s, 'application/xml');
+function isDateFmt(id, code) {
+  if ((id >= 14 && id <= 22) || (id >= 27 && id <= 36) || (id >= 45 && id <= 47) || (id >= 50 && id <= 58)) return true;
+  if (!code) return false;
+  const c = code.replace(/"[^"]*"|\[[^\]]*\]|\\./g, '');
+  return /[ymd]/i.test(c);
+}
+function colIdx(ref) { const m = /^([A-Z]+)/i.exec(ref); let n = 0; for (const ch of m[1].toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; }
+function colName(i) { let s = ''; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; }
+async function parseXlsx(buf) {
+  const z = await unzip(buf);
+  const wbx = await z.text('xl/workbook.xml');
+  if (!wbx) throw new Error('xlsx 통합문서 정보를 찾을 수 없습니다.');
+  const wb = xP(wbx);
+  const rels = xP((await z.text('xl/_rels/workbook.xml.rels')) || '<r/>');
+  const relMap = {}; xT(rels, 'Relationship').forEach(r => relMap[r.getAttribute('Id')] = r.getAttribute('Target'));
+  const ss = []; const ssx = await z.text('xl/sharedStrings.xml');
+  if (ssx) xT(xP(ssx), 'si').forEach(si => {
+    let s = '';
+    xT(si, 't').forEach(t => { let p = t.parentNode, ph = false; while (p && p !== si) { if (p.localName === 'rPh') ph = true; p = p.parentNode; } if (!ph) s += t.textContent; });
+    ss.push(s);
+  });
+  const dateStyles = new Set(); const stx = await z.text('xl/styles.xml');
+  if (stx) {
+    const st = xP(stx), custom = {};
+    xT(st, 'numFmt').forEach(n => custom[n.getAttribute('numFmtId')] = n.getAttribute('formatCode'));
+    const cx = xT(st, 'cellXfs')[0];
+    if (cx) Array.from(cx.children).filter(e => e.localName === 'xf').forEach((xf, i) => { const id = +xf.getAttribute('numFmtId'); if (isDateFmt(id, custom[id])) dateStyles.add(i); });
+  }
+  const sheets = [];
+  for (const s of xT(wb, 'sheet')) {
+    const rid = s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || s.getAttribute('r:id');
+    let tgt = relMap[rid]; if (!tgt) continue;
+    tgt = tgt.startsWith('/') ? tgt.slice(1) : 'xl/' + tgt.replace(/^\.\//, '');
+    const x = await z.text(tgt); if (!x) continue;
+    sheets.push({name: s.getAttribute('name'), rows: parseSheet(xP(x), ss, dateStyles)});
+  }
+  if (!sheets.length) throw new Error('읽을 수 있는 시트가 없습니다.');
+  return sheets;
+}
+function parseSheet(doc, ss, ds) {
+  const rows = []; let rAuto = 0;
+  xT(doc, 'row').forEach(rw => {
+    const rn = rw.getAttribute('r'); const ri = rn ? +rn - 1 : rAuto; rAuto = ri + 1;
+    const arr = rows[ri] = rows[ri] || []; let cAuto = 0;
+    Array.from(rw.children).forEach(c => {
+      if (c.localName !== 'c') return;
+      const ref = c.getAttribute('r'); const ci = ref ? colIdx(ref) : cAuto; cAuto = ci + 1;
+      const t = c.getAttribute('t'); const vEl = Array.from(c.children).find(e => e.localName === 'v');
+      let v = vEl ? vEl.textContent : '';
+      if (t === 's') v = ss[+v] ?? '';
+      else if (t === 'inlineStr') v = xT(c, 't').map(x => x.textContent).join('');
+      else if (t === 'b') v = v === '1' ? 'TRUE' : 'FALSE';
+      else if (t === 'e') v = '';
+      else if ((!t || t === 'n') && v !== '' && ds.has(+(c.getAttribute('s') || 0))) { const d = parseDate(v); if (d) v = d; }
+      arr[ci] = v;
+    });
+  });
+  for (let i = 0; i < rows.length; i++) { if (!rows[i]) rows[i] = []; for (let j = 0; j < rows[i].length; j++) if (rows[i][j] === undefined) rows[i][j] = ''; }
+  return rows;
+}
+async function readFileToSheets(file) {
+  const buf = await file.arrayBuffer(); const u = new Uint8Array(buf);
+  if (u[0] === 0x50 && u[1] === 0x4B) return parseXlsx(buf);
+  if (u[0] === 0xD0 && u[1] === 0xCF) throw new Error('구형 .xls(Excel 97-2003) 형식은 지원하지 않습니다. 엑셀에서 [다른 이름으로 저장] → .xlsx 또는 CSV로 저장 후 올려주세요.');
+  const text = decodeText(u);
+  if (/<table[\s>]/i.test(text.slice(0, 200000))) { const t = parseHtmlTables(text); if (t.length) return t; }
+  return [{name: file.name, rows: parseDelimited(text)}];
+}
+
+/* -------------------------- 양식 해석/매핑 -------------------------- */
+function autoMap(headers) {
+  const map = {}; FIELDS.forEach(f => map[f.key] = -1);
+  const norm = headers.map(normH); const used = new Set();
+  FIELDS.forEach(f => {
+    const syn = f.syn.map(normH);
+    const i = norm.findIndex((h, i) => !used.has(i) && h && syn.includes(h));
+    if (i >= 0) { map[f.key] = i; used.add(i); }
+  });
+  norm.forEach((h, i) => {
+    if (used.has(i) || !h) return;
+    let best = null, bl = 0;
+    FIELDS.forEach(f => { if (map[f.key] >= 0) return; f.syn.forEach(s0 => { const s = normH(s0); const min = /^[a-z0-9]+$/.test(s) ? 3 : 2; if (s.length >= min && h.includes(s) && s.length > bl) { best = f; bl = s.length; } }); });
+    if (best) { map[best.key] = i; used.add(i); }
+  });
+  return map;
+}
+function detectHeaderRow(rows) {
+  let best = 0, bs = 0;
+  for (let i = 0; i < Math.min(rows.length, 25); i++) {
+    const m = autoMap((rows[i] || []).map(cleanCell));
+    const sc = Object.values(m).filter(x => x >= 0).length;
+    if (sc > bs) { bs = sc; best = i; }
+  }
+  return best;
+}
+function guessKind(map, fileName) {
+  if (map.inQty >= 0 || map.outQty >= 0) return 'movement';
+  if (map.type >= 0) return 'movement';
+  if (/잔고|보유|현황|snapshot|balance|position/i.test(fileName || '')) return 'snapshot';
+  return 'snapshot';
+}
+function newImport(fileName, sheets) {
+  const imp = {fileName, sheets, sheetIdx:0, kind:'movement', snapDate:today(), full:true, defaultAccount:'', defaultDate:'', padCode:true, skipDup:true, tab:'preview'};
+  setSheet(imp, 0);
+  return imp;
+}
+function setSheet(imp, i) {
+  imp.sheetIdx = i;
+  const rows = imp.sheets[i].rows;
+  imp.headerRow = detectHeaderRow(rows);
+  imp.map = autoMap((rows[imp.headerRow] || []).map(cleanCell));
+  imp.kind = guessKind(imp.map, imp.fileName + ' ' + imp.sheets[i].name);
+  const dm = /(20\d{2})[-._]?(\d{2})[-._]?(\d{2})/.exec(imp.fileName || '');
+  if (dm) { const d = mkDate(+dm[1], +dm[2], +dm[3]); if (d) imp.snapDate = d; }
+}
+function existingFpCounts(excludeBatch) {
+  const c = new Map();
+  S.movements.forEach(m => { if (m.b === excludeBatch) return; const fp = mvFp(m); c.set(fp, (c.get(fp) || 0) + 1); });
+  return c;
+}
+const mvFp = m => [m.date, m.account, m.code, m.q, m.ref || ''].join('\u0001');
+
+function buildRecords(imp) {
+  const rows = imp.sheets[imp.sheetIdx].rows, M = imp.map;
+  const recs = [], errs = [], notes = {empty:0, total:0, zero:0, dup:0, merged:0, abs:0};
+  const get = (r, k) => M[k] >= 0 ? cleanCell(r[M[k]]) : '';
+  const useInOut = M.inQty >= 0 || M.outQty >= 0;
+  for (let i = imp.headerRow + 1; i < rows.length; i++) {
+    const r = rows[i] || [], rowNo = i + 1;
+    if (r.every(c => cleanCell(c) === '')) { notes.empty++; continue; }
+    if (r.some(c => TOTAL_WORDS.has(normH(c)))) { notes.total++; continue; }
+    const e = [];
+    const dRaw = get(r, 'date');
+    let date = dRaw ? parseDate(dRaw) : null;
+    if (dRaw && !date) e.push(`날짜 형식 오류 '${dRaw}'`);
+    if (!dRaw) date = imp.kind === 'snapshot' ? imp.snapDate : (imp.defaultDate || null);
+    if (!date && !e.length) e.push('날짜 없음');
+    const account = get(r, 'account') || imp.defaultAccount.trim() || '기본계좌';
+    let code = get(r, 'code'); const name = get(r, 'name');
+    if (!code && name) code = name;
+    if (code && imp.padCode && /^\d{1,5}$/.test(code)) code = code.padStart(6, '0');
+    code = code.toUpperCase();
+    if (!code) e.push('종목코드/종목명 없음');
+    let q = null, type = get(r, 'type');
+    if (imp.kind === 'movement') {
+      if (useInOut) {
+        const a = get(r, 'inQty'), b = get(r, 'outQty');
+        const qa = a ? parseQty(a) : 0n, qb = b ? parseQty(b) : 0n;
+        if (qa === null) e.push(`입고수량 오류 '${a}'`);
+        if (qb === null) e.push(`출고수량 오류 '${b}'`);
+        if (qa !== null && qb !== null) { q = (qa < 0n ? -qa : qa) - (qb < 0n ? -qb : qb); if (!type) type = q >= 0n ? '입고' : '출고'; }
+      } else {
+        const raw = get(r, 'qty'); const qq = parseQty(raw);
+        if (qq === null) e.push(raw ? `수량 오류 '${raw}'` : '수량 없음');
+        else if (M.type >= 0) {
+          const d = resolveDir(type);
+          if (d.err) e.push(d.err);
+          else { if (qq < 0n) notes.abs++; q = BigInt(d.dir) * (qq < 0n ? -qq : qq); }
+        } else { q = qq; type = qq >= 0n ? '입고' : '출고'; }
+      }
+    } else {
+      const raw = get(r, 'qty'); q = parseQty(raw);
+      if (q === null) e.push(raw ? `수량 오류 '${raw}'` : '수량 없음');
+    }
+    if (e.length) { errs.push({row:rowNo, msg:e.join(', '), raw:r.map(cleanCell).filter(Boolean).join(' | ').slice(0, 160)}); continue; }
+    if (imp.kind === 'movement' && q === 0n) { notes.zero++; continue; }
+    recs.push({row:rowNo, date, type, account, code, name: name !== code ? name : (name || ''), cls:get(r, 'cls'), q, ref:get(r, 'ref'), memo:get(r, 'memo')});
+  }
+  let snapAgg = null;
+  if (imp.kind === 'movement' && imp.skipDup) {
+    const cnt = existingFpCounts(null);
+    recs.forEach(x => { const fp = mvFp({...x, q:x.q.toString()}); const n = cnt.get(fp) || 0; if (n > 0) { x.dup = true; cnt.set(fp, n - 1); notes.dup++; } });
+  }
+  if (imp.kind === 'snapshot') {
+    snapAgg = new Map();
+    recs.forEach(x => {
+      const k = x.date + '\u0001' + x.account + '\u0001' + x.code;
+      const a = snapAgg.get(k);
+      if (a) { a.q += x.q; a.lines++; notes.merged++; if (!a.name && x.name) a.name = x.name; }
+      else snapAgg.set(k, {...x, lines:1});
+    });
+  }
+  return {recs, errs, notes, snapAgg};
+}
+
+function commitImport(imp, built) {
+  const b = {id:uid(), seq:++S.seq, kind:imp.kind, fileName:imp.fileName, sheet:imp.sheets[imp.sheetIdx].name, importedAt:new Date().toISOString(),
+    rows:0, errorCount:built.errs.length, errors:built.errs.slice(0, 300), notes:built.notes, full:imp.kind === 'snapshot' && imp.full, cover:{}};
+  if (imp.kind === 'movement') {
+    built.recs.forEach(x => { if (x.dup) return; S.movements.push({id:uid(), b:b.id, seq:b.seq, row:x.row, date:x.date, type:x.type, account:x.account, code:x.code, name:x.name, cls:x.cls, q:x.q.toString(), ref:x.ref, memo:x.memo}); b.rows++; });
+  } else {
+    built.snapAgg.forEach(x => {
+      S.snapshots.push({id:uid(), b:b.id, seq:b.seq, row:x.row, date:x.date, account:x.account, code:x.code, name:x.name, cls:x.cls, q:x.q.toString(), lines:x.lines});
+      b.rows++;
+      (b.cover[x.date] = b.cover[x.date] || []).includes(x.account) || b.cover[x.date].push(x.account);
+    });
+  }
+  S.batches.push(b);
+  return b;
+}
+
+/* ---------------------------- 계산 엔진 ---------------------------- */
+let IDX = null;
+const invalidate = () => { IDX = null; };
+const KEY = (a, c) => a + '\u0001' + c;
+function idx() {
+  if (IDX) return IDX;
+  const keys = new Map(), bmap = new Map(S.batches.map(b => [b.id, b]));
+  const ensure = (a, c) => { const k = KEY(a, c); let e = keys.get(k); if (!e) { e = {key:k, account:a, code:c, name:'', cls:'', movs:[], snaps:null}; keys.set(k, e); } return e; };
+  const src = (bid, row) => { const b = bmap.get(bid); return b ? (b.kind === 'manual' ? '수기 입력' : b.fileName + (row ? ':' + row + '행' : '')) : ''; };
+  S.movements.forEach(m => { const e = ensure(m.account, m.code); e.movs.push({date:m.date, seq:m.seq, row:m.row, q:BigInt(m.q), type:m.type, ref:m.ref, memo:m.memo, id:m.id, src:src(m.b, m.row)}); if (m.name) e.name = m.name; if (m.cls) e.cls = m.cls; });
+  const groups = new Map();
+  S.snapshots.forEach(s => {
+    const e = ensure(s.account, s.code); if (s.name) e.name = s.name; if (s.cls) e.cls = s.cls;
+    const gk = s.b + '\u0001' + s.date; let g = groups.get(gk);
+    if (!g) { const b = bmap.get(s.b); g = {date:s.date, seq:s.seq, full:!!(b && b.full), accounts:new Set(), map:new Map(), src:b ? b.fileName : ''}; groups.set(gk, g); }
+    g.accounts.add(s.account); g.map.set(KEY(s.account, s.code), BigInt(s.q));
+  });
+  keys.forEach(e => e.movs.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.seq - b.seq || a.row - b.row)));
+  const gl = [...groups.values()].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.seq - b.seq);
+  IDX = {keys, groups:gl, bmap};
+  return IDX;
+}
+function snapEv(e) {
+  if (e.snaps) return e.snaps;
+  e.snaps = [];
+  idx().groups.forEach(g => {
+    const has = g.map.has(e.key);
+    if (has || (g.full && g.accounts.has(e.account))) e.snaps.push({date:g.date, seq:g.seq, q:has ? g.map.get(e.key) : 0n, implicit:!has, src:g.src});
+  });
+  return e.snaps;
+}
+function balanceAt(e, D) {
+  const sv = snapEv(e); let s = null;
+  for (const x of sv) { if (x.date <= D) s = x; else break; }
+  let q = s ? s.q : 0n, cnt = 0, last = s ? s.date : '';
+  for (const m of e.movs) { if (m.date > D) break; if (s && m.date <= s.date) continue; q += m.q; cnt++; if (m.date > last) last = m.date; }
+  return {q, cnt, last, base:s};
+}
+function timeline(e) {
+  const ev = [];
+  e.movs.forEach(m => ev.push({t:'m', ...m}));
+  snapEv(e).forEach(s => ev.push({t:'s', date:s.date, seq:s.seq, row:0, q:s.q, implicit:s.implicit, src:s.src}));
+  ev.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.t !== b.t ? (a.t === 'm' ? -1 : 1) : (a.seq - b.seq || a.row - b.row));
+  let bal = 0n, prior = false;
+  ev.forEach(x => {
+    if (x.t === 'm') { bal += x.q; x.bal = bal; prior = true; }
+    else { x.expected = bal; x.hasPrior = prior; x.diff = x.q - bal; bal = x.q; x.bal = bal; prior = true; }
+  });
+  return ev;
+}
+function holdings(D, C) {
+  const out = [];
+  idx().keys.forEach(e => {
+    const b = balanceAt(e, D); const c = C ? balanceAt(e, C).q : null;
+    out.push({e, q:b.q, c, last:b.last, cnt:b.cnt, base:b.base});
+  });
+  return out;
+}
+let VCACHE = null;
+function validation() {
+  if (VCACHE && VCACHE.idx === idx()) return VCACHE;
+  const mism = [], negs = [], errs = [];
+  idx().keys.forEach(e => {
+    let negFound = false;
+    timeline(e).forEach(x => {
+      if (x.t === 's' && x.hasPrior && x.diff !== 0n) mism.push({e, x});
+      if (!negFound && x.bal < 0n) { negs.push({e, x}); negFound = true; }
+    });
+  });
+  S.batches.forEach(b => (b.errors || []).forEach(r => errs.push({b, ...r})));
+  mism.sort((a, b) => a.x.date < b.x.date ? 1 : -1);
+  VCACHE = {idx:idx(), mism, negs, errs, errTotal:S.batches.reduce((s, b) => s + (b.errorCount || 0), 0)};
+  return VCACHE;
+}
+
+/* ------------------------------ UI 상태 ------------------------------ */
+const UI = {view:'overview', asOf:today(), cmp:'', group:'code', q:'', showZero:false, open:new Set(), sort:{k:'code', d:1},
+  lg:{tab:'mv', from:'', to:'', acct:'', q:'', page:0}, vtab:'mism'};
+const ICON = {
+  overview:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  holdings:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  import:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  ledger:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  batches:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  validation:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>', check:'<path d="M20 6 9 17l-5-5"/>', alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+};
+const ic = (n, sw = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+const NAV = [['overview','개요'],['holdings','보유 담보'],['import','양식 업로드'],['ledger','거래 원장'],['batches','업로드 이력'],['validation','검증 · 대사'],['settings','설정']];
+
+function renderNav() {
+  const v = validation(); const issues = v.mism.length + v.negs.length;
+  $('#nav').innerHTML = '<div class="nav-label">담보 관리</div>' + NAV.map(([k, l], i) =>
+    (i === 4 ? '<div class="nav-label">운영</div>' : '') +
+    `<a class="${UI.view === k ? 'active' : ''}" href="#/${k}">${ic(k)}<span>${l}</span>${k === 'validation' && issues ? `<span class="cnt">${issues}</span>` : ''}</a>`).join('');
+  const used = storageBytes(), cap = 5 * 1024 * 1024;
+  $('#side-foot').innerHTML = `<div style="display:flex;justify-content:space-between"><span>브라우저 저장소</span><span>${(used / 1024).toFixed(0)} KB</span></div><div class="bar"><i style="width:${Math.min(100, used / cap * 100).toFixed(1)}%"></i></div><div style="margin-top:8px">사내망 오프라인 · 외부 전송 없음</div>`;
+  const label = (NAV.find(n => n[0] === UI.view) || NAV[0])[1];
+  $('#crumb').innerHTML = `<span>담보관리</span><span class="sl">/</span><b>${label}</b>`;
+}
+function render() {
+  document.documentElement.dataset.theme = S.settings.theme || 'dark';
+  renderNav();
+  $('#view').innerHTML = (VIEWS[UI.view] || VIEWS.overview)();
+  if (UI.view === 'holdings') renderHoldTable();
+  if (UI.view === 'ledger') renderLedgerTable();
+}
+function route() { const h = location.hash.replace(/^#\/?/, '') || 'overview'; UI.view = VIEWS[h] ? h : 'overview'; render(); $('.content').scrollTop = 0; }
+
+/* ------------------------------ 화면들 ------------------------------ */
+const VIEWS = {};
+VIEWS.overview = () => {
+  const hasData = S.movements.length || S.snapshots.length;
+  if (!hasData) return `
+    <div class="ph"><div><h1>개요</h1><p>양식을 올리면 기준일 시점의 보유 담보 수량을 정확하게 산출합니다.</p></div></div>
+    <div class="card"><div class="empty">
+      <div class="drop" data-act="pick-file" id="drop-main" style="max-width:640px;margin:0 auto">
+        <div class="ic">${ic('import')}</div><h3>담보 양식을 끌어다 놓거나 클릭해서 선택하세요</h3>
+        <div class="muted">xlsx · csv · tsv · (HTML형 xls) 지원 · 엑셀 표를 복사해 붙여넣기도 가능</div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+        <button class="btn" data-act="tpl-mv">${ic('down')}거래내역 양식</button>
+        <button class="btn" data-act="tpl-snap">${ic('down')}잔고 양식</button>
+        <button class="btn" data-act="paste">붙여넣기로 입력</button>
+        <button class="btn btn-ghost" data-act="sample">샘플 데이터로 둘러보기</button>
+      </div></div></div>`;
+  const H = holdings(UI.asOf, '');
+  const live = H.filter(h => h.q !== 0n);
+  const codes = new Set(live.map(h => h.e.code)), accts = new Set(live.map(h => h.e.account));
+  const v = validation(); const issues = v.mism.length + v.negs.length;
+  const lastB = S.batches[S.batches.length - 1];
+  const byCls = new Map(); live.forEach(h => { const c = h.e.cls || '미분류'; byCls.set(c, (byCls.get(c) || 0) + 1); });
+  const top = live.slice().sort((a, b) => a.e.code.localeCompare(b.e.code) || a.e.account.localeCompare(b.e.account)).slice(0, 8);
+  const recent = S.batches.slice(-7).reverse();
+  return `
+  <div class="ph"><div><h1>개요</h1><p>기준일 <b class="mono" style="color:var(--text)">${UI.asOf}</b> 장마감 기준 보유 담보 현황</p></div>
+    <div class="acts"><label class="inline-field">기준일 <input type="date" class="input" data-bind="asOf" value="${UI.asOf}"></label></div></div>
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="l">보유 종목</div><div class="v">${codes.size.toLocaleString()}</div><div class="s">잔고 ≠ 0 인 종목코드</div></div>
+    <div class="card kpi"><div class="l">계좌 · 상대방</div><div class="v">${accts.size.toLocaleString()}</div><div class="s">포지션 ${live.length.toLocaleString()}건</div></div>
+    <div class="card kpi"><div class="l">누적 반영 거래</div><div class="v">${S.movements.length.toLocaleString()}</div><div class="s">잔고 스냅샷 ${S.snapshots.length.toLocaleString()}건</div></div>
+    <div class="card kpi"><div class="l">검증 이슈</div><div class="v ${issues ? 'neg' : 'pos'}">${issues}</div><div class="s">${issues ? `<a href="#/validation">대사 불일치 ${v.mism.length} · 음수잔고 ${v.negs.length} →</a>` : '대사 일치 · 음수잔고 없음'}</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="card-h"><h3>보유 담보 (상위 8)</h3><a href="#/holdings" class="btn btn-sm">전체 보기</a></div>
+      <table class="tbl"><thead><tr><th>종목</th><th>계좌</th><th class="r">보유수량</th><th>최근 변동</th></tr></thead><tbody>
+      ${top.map(h => `<tr class="click" data-act="drill" data-k="${esc(h.e.key)}"><td><div class="code">${esc(h.e.code)}</div><div class="sub-t">${esc(h.e.name)}</div></td><td>${esc(h.e.account)}</td><td class="num">${fmtQty(h.q)}</td><td class="mono faint">${h.last || '-'}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">기준일 현재 보유 담보가 없습니다.</td></tr>'}
+      </tbody></table></div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card"><div class="card-h"><h3>최근 업로드</h3><a href="#/batches" class="btn btn-sm">이력</a></div>
+        <ul class="events">${recent.map(b => `<li><div class="dot" style="color:${b.errorCount ? 'var(--amber)' : 'var(--green)'}">${ic(b.errorCount ? 'alert' : 'check', 2.5)}</div>
+          <div style="min-width:0"><div class="t">${esc(b.kind === 'manual' ? '수기 입력' : b.fileName)}</div><div class="m">${kindLabel(b)} · ${b.rows}건 반영${b.errorCount ? ` · 오류 ${b.errorCount}행` : ''} · ${fmtDT(b.importedAt)}</div></div></li>`).join('')}</ul></div>
+      <div class="card"><div class="card-h"><h3>자산구분별 포지션</h3></div><div class="card-b" style="display:flex;gap:8px;flex-wrap:wrap">
+        ${[...byCls.entries()].map(([c, n]) => `<span class="badge b-acc nodot">${esc(c)} <b>${n}</b></span>`).join('') || '<span class="muted">-</span>'}</div></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:16px">마지막 업로드: <b>${lastB ? esc(lastB.kind === 'manual' ? '수기 입력' : lastB.fileName) : '-'}</b>${lastB ? ' · ' + fmtDT(lastB.importedAt) : ''} — 잔고(스냅샷) 양식은 해당 기준일 <b>장마감 잔고</b>로 간주되며, 이후 일자의 거래내역이 가감되어 보유수량이 산출됩니다.</div>`;
+};
+const kindLabel = b => b.kind === 'snapshot' ? (b.full ? '잔고(전체)' : '잔고(부분)') : b.kind === 'manual' ? '수기 조정' : '거래내역';
+
+VIEWS.holdings = () => `
+  <div class="ph"><div><h1>보유 담보</h1><p>스냅샷 잔고 + 이후 거래내역을 반영한 기준일 장마감 보유수량입니다.</p></div>
+    <div class="acts"><button class="btn" data-act="export-hold">${ic('down')}CSV 내보내기</button></div></div>
+  <div class="toolbar">
+    <label class="inline-field">기준일 <input type="date" class="input" data-bind="asOf" value="${UI.asOf}"></label>
+    <label class="inline-field">비교일 <input type="date" class="input" data-bind="cmp" value="${UI.cmp}"></label>
+    ${UI.cmp ? '<button class="btn btn-sm btn-ghost" data-act="clear-cmp">비교 해제</button>' : `<button class="btn btn-sm btn-ghost" data-act="prev-day">전일 대비</button>`}
+    <div class="seg">${[['code','종목별'],['account','계좌별'],['detail','상세']].map(([k, l]) => `<a class="${UI.group === k ? 'on' : ''}" data-act="group" data-g="${k}">${l}</a>`).join('')}</div>
+    <span class="sp"></span>
+    <label class="check"><input type="checkbox" data-bind="showZero" ${UI.showZero ? 'checked' : ''}>0 잔고 포함</label>
+    <div class="search">${ic('search')}<input class="input" placeholder="종목코드 · 종목명 · 계좌 검색" data-bind="q" value="${esc(UI.q)}"></div>
+  </div>
+  <div id="hold-tbl"></div>`;
+
+function filteredHoldings() {
+  const q = UI.q.trim().toLowerCase();
+  return holdings(UI.asOf, UI.cmp).filter(h => (UI.showZero || h.q !== 0n || (h.c !== null && h.c !== 0n)) &&
+    (!q || [h.e.code, h.e.name, h.e.account, h.e.cls].some(s => (s || '').toLowerCase().includes(q))));
+}
+function sortRows(rows, get) {
+  const {k, d} = UI.sort;
+  return rows.sort((a, b) => { const x = get(a, k), y = get(b, k); const r = typeof x === 'bigint' ? (x < y ? -1 : x > y ? 1 : 0) : String(x).localeCompare(String(y), 'ko'); return r * d || 0; });
+}
+const sortTh = (k, l, r) => `<th class="${r ? 'r' : ''}" data-act="sort" data-k="${k}">${l}${UI.sort.k === k ? (UI.sort.d > 0 ? ' ↑' : ' ↓') : ''}</th>`;
+function deltaCell(q, c) { if (c === null) return ''; const d = q - c; return `<td class="num ${qtyCls(d)}">${d === 0n ? '–' : fmtQty(d, true)}</td>`; }
+function renderHoldTable() {
+  const H = filteredHoldings(); const cmp = !!UI.cmp; const el = $('#hold-tbl'); if (!el) return;
+  if (!idx().keys.size) { el.innerHTML = `<div class="card"><div class="empty"><h3>아직 데이터가 없습니다</h3><p>양식을 업로드하면 이곳에 보유 수량이 표시됩니다.</p><button class="btn btn-primary" data-act="pick-file">양식 업로드</button></div></div>`; return; }
+  let html = '';
+  const cmpH = cmp ? `<th class="r">비교일 수량</th><th class="r">증감</th>` : '';
+  if (UI.group === 'detail') {
+    const rows = sortRows(H, (h, k) => k === 'qty' ? h.q : k === 'name' ? h.e.name : k === 'account' ? h.e.account : k === 'last' ? h.last : h.e.code + '\u0001' + h.e.account);
+    let tot = 0n;
+    html = `<table class="tbl"><thead><tr>${sortTh('account', '계좌')}${sortTh('code', '종목코드')}${sortTh('name', '종목명')}<th>자산구분</th>${sortTh('qty', '보유수량', 1)}${cmpH}<th>잔고 기준</th>${sortTh('last', '최근 변동')}<th class="r">반영 거래</th></tr></thead><tbody>` +
+      rows.map(h => { tot += h.q; return `<tr class="click" data-act="drill" data-k="${esc(h.e.key)}"><td>${esc(h.e.account)}</td><td class="code">${esc(h.e.code)}</td><td>${esc(h.e.name)}</td><td class="muted">${esc(h.e.cls)}</td><td class="num ${h.q < 0n ? 'neg' : ''}">${fmtQty(h.q)}</td>${cmp ? `<td class="num muted">${fmtQty(h.c)}</td>${deltaCell(h.q, h.c)}` : ''}<td>${h.base ? `<span class="badge b-acc nodot mono">스냅샷 ${h.base.date}</span>` : '<span class="badge nodot">거래 누적</span>'}</td><td class="mono faint">${h.last || '-'}</td><td class="num faint">${h.cnt}</td></tr>`; }).join('') +
+      `</tbody></table>`;
+    if (!rows.length) html = emptyFilter();
+  } else {
+    const byCode = UI.group === 'code';
+    const G = new Map();
+    H.forEach(h => { const gk = byCode ? h.e.code : h.e.account; let g = G.get(gk); if (!g) { g = {k:gk, name:'', cls:'', q:0n, c:0n, rows:[], last:''}; G.set(gk, g); } g.rows.push(h); g.q += h.q; if (h.c !== null) g.c += h.c; if (h.e.name && !g.name) g.name = h.e.name; if (h.e.cls && !g.cls) g.cls = h.e.cls; if (h.last > g.last) g.last = h.last; });
+    const groups = sortRows([...G.values()], (g, k) => k === 'qty' ? g.q : k === 'name' ? g.name : k === 'last' ? g.last : g.k);
+    if (byCode) {
+      html = `<table class="tbl"><thead><tr>${sortTh('code', '종목코드')}${sortTh('name', '종목명')}<th>자산구분</th><th class="r">계좌 수</th>${sortTh('qty', '합계 보유수량', 1)}${cmpH}${sortTh('last', '최근 변동')}</tr></thead><tbody>` +
+        groups.map(g => { const op = UI.open.has('c:' + g.k); return `<tr class="click" data-act="toggle" data-o="c:${esc(g.k)}"><td><span class="caret ${op ? 'open' : ''}">›</span> <span class="code">${esc(g.k)}</span></td><td>${esc(g.name)}</td><td class="muted">${esc(g.cls)}</td><td class="num">${g.rows.length}</td><td class="num ${g.q < 0n ? 'neg' : ''}"><b>${fmtQty(g.q)}</b></td>${cmp ? `<td class="num muted">${fmtQty(g.c)}</td>${deltaCell(g.q, g.c)}` : ''}<td class="mono faint">${g.last || '-'}</td></tr>` +
+          (op ? g.rows.map(h => `<tr class="sub click" data-act="drill" data-k="${esc(h.e.key)}"><td colspan="3">${esc(h.e.account)} ${h.base ? `<span class="sub-t">· 스냅샷 ${h.base.date}</span>` : ''}</td><td></td><td class="num ${h.q < 0n ? 'neg' : ''}">${fmtQty(h.q)}</td>${cmp ? `<td class="num muted">${fmtQty(h.c)}</td>${deltaCell(h.q, h.c)}` : ''}<td class="mono faint">${h.last || '-'}</td></tr>`).join('') : ''); }).join('') + `</tbody></table>`;
+    } else {
+      html = `<table class="tbl"><thead><tr>${sortTh('code', '계좌 / 상대방')}<th class="r">보유 종목 수</th>${sortTh('last', '최근 변동')}</tr></thead><tbody>` +
+        groups.map(g => { const op = UI.open.has('a:' + g.k); const n = g.rows.filter(h => h.q !== 0n).length; return `<tr class="click" data-act="toggle" data-o="a:${esc(g.k)}"><td><span class="caret ${op ? 'open' : ''}">›</span> <b>${esc(g.k)}</b></td><td class="num">${n}</td><td class="mono faint">${g.last || '-'}</td></tr>` +
+          (op ? `<tr class="sub"><td colspan="3" style="padding:0"><table class="tbl"><thead><tr><th style="padding-left:38px">종목코드</th><th>종목명</th><th>자산구분</th><th class="r">보유수량</th>${cmpH}<th>최근 변동</th></tr></thead><tbody>` +
+            g.rows.sort((a, b) => a.e.code.localeCompare(b.e.code)).map(h => `<tr class="click" data-act="drill" data-k="${esc(h.e.key)}"><td class="code" style="padding-left:38px">${esc(h.e.code)}</td><td>${esc(h.e.name)}</td><td class="muted">${esc(h.e.cls)}</td><td class="num ${h.q < 0n ? 'neg' : ''}">${fmtQty(h.q)}</td>${cmp ? `<td class="num muted">${fmtQty(h.c)}</td>${deltaCell(h.q, h.c)}` : ''}<td class="mono faint">${h.last || '-'}</td></tr>`).join('') + '</tbody></table></td></tr>' : ''); }).join('') + `</tbody></table>`;
+    }
+    if (!groups.length) html = emptyFilter();
+  }
+  el.innerHTML = html.startsWith('<div') ? html : `<div class="tbl-wrap">${html}</div><div class="pager"><span>${H.length.toLocaleString()}개 포지션 · 수량은 소수점 6자리까지 정확히 계산</span><span class="faint">행을 클릭하면 원장(타임라인)이 열립니다</span></div>`;
+}
+const emptyFilter = () => `<div class="card"><div class="empty"><h3>조건에 맞는 보유 담보가 없습니다</h3><p>기준일·검색어를 바꾸거나 '0 잔고 포함'을 켜 보세요.</p></div></div>`;
+
+VIEWS.import = () => `
+  <div class="ph"><div><h1>양식 업로드</h1><p>거래내역(입고/출고) 또는 잔고(스냅샷) 양식을 올리면 열을 자동 인식해 반영합니다.</p></div>
+    <div class="acts"><button class="btn" data-act="tpl-mv">${ic('down')}거래내역 양식</button><button class="btn" data-act="tpl-snap">${ic('down')}잔고 양식</button></div></div>
+  <div class="drop" data-act="pick-file" id="drop-main"><div class="ic">${ic('import')}</div><h3>파일을 끌어다 놓거나 클릭해서 선택</h3><div class="muted">.xlsx · .csv · .tsv · HTML형 .xls — 여러 파일 동시 선택 가능 · 파일은 이 PC 밖으로 전송되지 않습니다</div></div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><h3>엑셀에서 복사해 붙여넣기</h3><span class="muted" style="font-size:12px">머리글 행을 포함해서 복사하세요</span></div>
+    <div class="card-b"><textarea class="input" id="paste-area" rows="6" style="width:100%" placeholder="일자	구분	계좌	종목코드	종목명	수량&#10;2026-12-01	입고	A증권 담보계좌	KR103502GE38	국고채권 03250-3406	1,000,000,000"></textarea>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-primary" data-act="paste-go">붙여넣은 내용 해석</button></div></div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+    <div class="note"><b>거래내역 양식</b> — 일자 · 구분(입고/출고/설정/해지…) · 계좌 · 종목코드 · 종목명 · 수량 · (참조번호). 구분 대신 <b>입고수량/출고수량</b> 열을 따로 두거나, 구분 없이 <b>부호 있는 수량</b>(출고는 음수)을 써도 됩니다. 이미 반영된 동일 거래(일자·계좌·종목·수량·참조번호)는 자동으로 건너뜁니다.</div>
+    <div class="note"><b>잔고(스냅샷) 양식</b> — 기준일 · 계좌 · 종목코드 · 종목명 · 보유수량. 해당 기준일 장마감 잔고로 확정되며, 그 이전 거래는 이 잔고로 대체됩니다. <b>전체 잔고</b>로 올리면 파일에 없는 종목은 0으로 간주하고, 계산 잔고와 다르면 <a href="#/validation">검증·대사</a>에 차이가 표시됩니다.</div>
+  </div>`;
+
+VIEWS.ledger = () => {
+  const accts = [...new Set(S.movements.map(m => m.account))].sort();
+  const L = UI.lg;
+  return `
+  <div class="ph"><div><h1>거래 원장</h1><p>반영된 모든 거래내역과 잔고 스냅샷 원본입니다.</p></div>
+    <div class="acts"><button class="btn" data-act="manual">${ic('plus')}수기 조정</button><button class="btn" data-act="export-ledger">${ic('down')}CSV 내보내기</button></div></div>
+  <div class="tabs"><a class="${L.tab === 'mv' ? 'on' : ''}" data-act="lgtab" data-t="mv">거래내역 <span class="faint">${S.movements.length}</span></a><a class="${L.tab === 'snap' ? 'on' : ''}" data-act="lgtab" data-t="snap">잔고 스냅샷 <span class="faint">${S.snapshots.length}</span></a></div>
+  <div class="toolbar">
+    <label class="inline-field">기간 <input type="date" class="input" data-bind="lg.from" value="${L.from}"> ~ <input type="date" class="input" data-bind="lg.to" value="${L.to}"></label>
+    <select class="select input" data-bind="lg.acct"><option value="">전체 계좌</option>${accts.map(a => `<option ${a === L.acct ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+    <span class="sp"></span>
+    <div class="search">${ic('search')}<input class="input" placeholder="종목 · 구분 · 참조번호 · 파일명" data-bind="lg.q" value="${esc(L.q)}"></div>
+  </div><div id="ledger-tbl"></div>`;
+};
+function ledgerRows() {
+  const L = UI.lg, q = L.q.trim().toLowerCase(), bm = idx().bmap;
+  const list = L.tab === 'mv' ? S.movements : S.snapshots;
+  return list.filter(m => (!L.from || m.date >= L.from) && (!L.to || m.date <= L.to) && (!L.acct || m.account === L.acct) &&
+      (!q || [m.code, m.name, m.type, m.ref, m.memo, (bm.get(m.b) || {}).fileName].some(s => (s || '').toLowerCase().includes(q))))
+    .slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.seq - a.seq || a.row - b.row));
+}
+function renderLedgerTable() {
+  const el = $('#ledger-tbl'); if (!el) return;
+  const rows = ledgerRows(), PS = 100, L = UI.lg, bm = idx().bmap;
+  const pages = Math.max(1, Math.ceil(rows.length / PS)); if (L.page >= pages) L.page = pages - 1;
+  const pg = rows.slice(L.page * PS, (L.page + 1) * PS);
+  const srcOf = m => { const b = bm.get(m.b); return b ? (b.kind === 'manual' ? '수기 입력' : `${b.fileName}:${m.row}행`) : ''; };
+  if (!rows.length) { el.innerHTML = `<div class="card"><div class="empty"><h3>표시할 내역이 없습니다</h3></div></div>`; return; }
+  el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>일자</th><th>계좌</th><th>종목코드</th><th>종목명</th>${L.tab === 'mv' ? '<th>구분</th><th class="r">증감 수량</th><th>참조번호</th>' : '<th class="r">잔고 수량</th><th class="r">합산 행</th>'}<th>출처</th><th></th></tr></thead><tbody>` +
+    pg.map(m => { const q = BigInt(m.q); return `<tr><td class="mono">${m.date}</td><td>${esc(m.account)}</td><td class="code click" data-act="drill" data-k="${esc(KEY(m.account, m.code))}" style="cursor:pointer;text-decoration:underline dotted var(--faint)">${esc(m.code)}</td><td>${esc(m.name)}</td>` +
+      (L.tab === 'mv' ? `<td>${esc(m.type)}</td><td class="num ${qtyCls(q)}">${fmtQty(q, true)}</td><td class="mono faint">${esc(m.ref)}</td>` : `<td class="num">${fmtQty(q)}</td><td class="num faint">${m.lines || 1}</td>`) +
+      `<td class="faint" style="font-size:12px">${esc(srcOf(m))}</td><td><button class="btn btn-sm btn-ghost btn-danger" data-act="del-row" data-id="${m.id}" data-t="${L.tab}" title="이 행 삭제">${ic('x')}</button></td></tr>`; }).join('') +
+    `</tbody></table></div><div class="pager"><span>${rows.length.toLocaleString()}건 중 ${(L.page * PS + 1).toLocaleString()}–${Math.min(rows.length, (L.page + 1) * PS).toLocaleString()}</span><span style="display:flex;gap:6px"><button class="btn btn-sm" data-act="lgpage" data-d="-1" ${L.page ? '' : 'disabled'}>이전</button><span style="padding:3px 6px">${L.page + 1} / ${pages}</span><button class="btn btn-sm" data-act="lgpage" data-d="1" ${L.page < pages - 1 ? '' : 'disabled'}>다음</button></span></div>`;
+}
+
+VIEWS.batches = () => {
+  const list = S.batches.slice().reverse();
+  return `<div class="ph"><div><h1>업로드 이력</h1><p>업로드 단위로 반영 내역을 확인하고, 잘못 올린 파일은 통째로 되돌릴 수 있습니다.</p></div></div>
+  ${list.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>업로드 일시</th><th>파일 / 시트</th><th>유형</th><th class="r">반영</th><th class="r">중복 제외</th><th class="r">오류 행</th><th>상태</th><th></th></tr></thead><tbody>
+  ${list.map(b => `<tr><td class="mono">${fmtDT(b.importedAt)}</td><td><div>${esc(b.kind === 'manual' ? '수기 입력' : b.fileName)}</div><div class="sub-t">${esc(b.sheet || '')}${b.kind === 'snapshot' ? ' · 기준일 ' + Object.keys(b.cover || {}).join(', ') : ''}</div></td>
+    <td><span class="badge nodot ${b.kind === 'snapshot' ? 'b-acc' : b.kind === 'manual' ? 'b-warn' : 'b-info'}">${kindLabel(b)}</span></td><td class="num">${b.rows}</td><td class="num faint">${(b.notes && b.notes.dup) || 0}</td><td class="num ${b.errorCount ? 'neg' : 'faint'}">${b.errorCount || 0}</td>
+    <td>${b.errorCount ? '<span class="badge b-warn">일부 오류</span>' : '<span class="badge b-ok">반영 완료</span>'}</td>
+    <td style="text-align:right;white-space:nowrap">${b.errorCount ? `<button class="btn btn-sm" data-act="batch-errs" data-id="${b.id}">오류 보기</button> ` : ''}<button class="btn btn-sm btn-danger" data-act="del-batch" data-id="${b.id}">되돌리기</button></td></tr>`).join('')}
+  </tbody></table></div>` : `<div class="card"><div class="empty"><h3>업로드 이력이 없습니다</h3><button class="btn btn-primary" data-act="pick-file">양식 업로드</button></div></div>`}`;
+};
+
+VIEWS.validation = () => {
+  const v = validation(); const t = UI.vtab;
+  const tabs = [['mism', '대사 불일치', v.mism.length], ['neg', '음수 잔고', v.negs.length], ['err', '양식 오류 행', v.errTotal]];
+  let body = '';
+  if (t === 'mism') body = v.mism.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>스냅샷 기준일</th><th>계좌</th><th>종목</th><th class="r">계산 잔고</th><th class="r">스냅샷 잔고</th><th class="r">차이</th><th>출처</th></tr></thead><tbody>` +
+    v.mism.map(({e, x}) => `<tr class="click" data-act="drill" data-k="${esc(e.key)}"><td class="mono">${x.date}</td><td>${esc(e.account)}</td><td><span class="code">${esc(e.code)}</span> <span class="sub-t">${esc(e.name)}</span></td><td class="num">${fmtQty(x.expected)}</td><td class="num">${fmtQty(x.q)}${x.implicit ? ' <span class="badge b-warn nodot">미기재→0</span>' : ''}</td><td class="num ${qtyCls(x.diff)}"><b>${fmtQty(x.diff, true)}</b></td><td class="faint" style="font-size:12px">${esc(x.src)}</td></tr>`).join('') + '</tbody></table></div>'
+    : okBox('모든 잔고 스냅샷이 계산 잔고와 일치합니다.', '이전 잔고 + 거래내역으로 계산한 수량과 새로 올린 잔고 양식의 수량을 종목·계좌별로 비교합니다.');
+  if (t === 'neg') body = v.negs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>최초 발생일</th><th>계좌</th><th>종목</th><th class="r">발생 시점 잔고</th><th>원인 거래</th></tr></thead><tbody>` +
+    v.negs.map(({e, x}) => `<tr class="click" data-act="drill" data-k="${esc(e.key)}"><td class="mono">${x.date}</td><td>${esc(e.account)}</td><td><span class="code">${esc(e.code)}</span> <span class="sub-t">${esc(e.name)}</span></td><td class="num neg">${fmtQty(x.bal)}</td><td class="faint" style="font-size:12px">${x.t === 'm' ? esc((x.type || '') + ' ' + fmtQty(x.q, true) + ' · ' + x.src) : '스냅샷 ' + esc(x.src)}</td></tr>`).join('') + '</tbody></table></div>'
+    : okBox('음수 잔고가 발생한 종목이 없습니다.', '출고가 보유수량을 초과하면(입고 누락·중복 출고 의심) 여기에 표시됩니다.');
+  if (t === 'err') body = v.errs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>파일</th><th class="r">행</th><th>사유</th><th>원본 내용</th></tr></thead><tbody>` +
+    v.errs.map(r => `<tr><td>${esc(r.b.fileName)}</td><td class="num">${r.row}</td><td class="neg">${esc(r.msg)}</td><td class="faint mono" style="font-size:11.5px">${esc(r.raw)}</td></tr>`).join('') + '</tbody></table></div><div class="pager"><span>오류 행은 계산에서 제외되었습니다. 양식을 수정해 다시 올리면 정상 행만 추가 반영됩니다(중복 자동 제외).</span></div>'
+    : okBox('반영에서 제외된 오류 행이 없습니다.', '날짜·수량·구분을 해석할 수 없는 행은 계산에서 제외되고 여기에 기록됩니다.');
+  return `<div class="ph"><div><h1>검증 · 대사</h1><p>보유 수량의 정확성을 확인하기 위한 자동 점검 결과입니다.</p></div></div>
+    <div class="tabs">${tabs.map(([k, l, n]) => `<a class="${t === k ? 'on' : ''}" data-act="vtab" data-t="${k}">${l} <span class="${n ? 'neg' : 'faint'}">${n}</span></a>`).join('')}</div>${body}`;
+};
+const okBox = (h, p) => `<div class="card"><div class="empty"><div style="color:var(--green);width:36px;height:36px;margin:0 auto">${ic('validation', 1.6)}</div><h3>${h}</h3><p>${p}</p></div></div>`;
+
+VIEWS.settings = () => `
+  <div class="ph"><div><h1>설정</h1><p>구분 키워드, 데이터 백업/복원을 관리합니다.</p></div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card"><div class="card-h"><h3>입고(+) 구분 키워드</h3><span class="badge b-ok nodot">+ 증가</span></div><div class="card-b">
+      <textarea class="input" id="kw-plus" rows="7" style="width:100%">${esc(S.settings.plus.join(', '))}</textarea></div></div>
+    <div class="card"><div class="card-h"><h3>출고(−) 구분 키워드</h3><span class="badge b-err nodot">− 감소</span></div><div class="card-b">
+      <textarea class="input" id="kw-minus" rows="7" style="width:100%">${esc(S.settings.minus.join(', '))}</textarea></div></div>
+  </div>
+  <div class="note" style="margin:12px 0 16px;display:flex;justify-content:space-between;align-items:center;gap:12px"><span>구분 값이 키워드와 <b>정확히 일치</b>하면 우선 적용하고, 아니면 <b>가장 긴 키워드</b>를 포함하는 쪽으로 판정합니다. 양쪽이 같은 길이로 걸리면(예: '반환수령') 오류로 처리하므로 정확한 값을 추가하세요. 변경 사항은 이후 업로드부터 적용됩니다.</span>
+    <span style="display:flex;gap:8px"><button class="btn btn-ghost" data-act="kw-reset">기본값</button><button class="btn btn-primary" data-act="kw-save">저장</button></span></div>
+  <div class="card"><div class="card-h"><h3>데이터 관리</h3></div><div class="card-b">
+    <dl class="kv" style="margin:0 0 16px"><dt>저장 위치</dt><dd>이 PC · 이 브라우저(localStorage) — 다른 PC/브라우저와 자동 공유되지 않습니다</dd>
+      <dt>저장 용량</dt><dd>${(storageBytes() / 1024).toFixed(1)} KB · 업로드 ${S.batches.length}건 · 거래 ${S.movements.length}건 · 스냅샷 ${S.snapshots.length}건</dd></dl>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="backup">${ic('down')}JSON 백업 내려받기</button><button class="btn" data-act="restore">백업 복원</button><button class="btn" data-act="sample">샘플 데이터 추가</button><span style="flex:1"></span><button class="btn btn-danger" data-act="reset">전체 데이터 초기화</button></div>
+  </div></div>`;
+
+/* ------------------------------ 모달 ------------------------------ */
+let closeModal = null;
+function openModal(html, {wide = false, drawer = false, onClose} = {}) {
+  closeModal && closeModal();
+  const root = $('#modal-root');
+  root.innerHTML = drawer ? `<div class="drawer-bg" data-act="close"></div><div class="drawer">${html}</div>` : `<div class="modal-bg" data-act="close-bg"><div class="modal ${wide ? 'wide' : ''}">${html}</div></div>`;
+  const esc_ = e => { if (e.key === 'Escape') closeModal(); };
+  document.addEventListener('keydown', esc_);
+  closeModal = () => { root.innerHTML = ''; document.removeEventListener('keydown', esc_); closeModal = null; onClose && onClose(); };
+}
+function toast(msg, kind = 'ok') {
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = `<i></i><div>${esc(msg)}</div>`;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), kind === 'err' ? 7000 : 3800);
+}
+
+function openDrill(key) {
+  const e = idx().keys.get(key); if (!e) return;
+  const ev = timeline(e).filter(x => x.date <= UI.asOf);
+  const now = balanceAt(e, UI.asOf);
+  openModal(`<div class="modal-h"><div><h2><span class="mono">${esc(e.code)}</span> ${esc(e.name)}</h2><div class="muted" style="font-size:12.5px">${esc(e.account)}${e.cls ? ' · ' + esc(e.cls) : ''}</div></div><button class="btn icon-btn btn-ghost" data-act="close">${ic('x')}</button></div>
+    <div class="modal-b">
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+        <div class="card kpi"><div class="l">기준일 보유수량</div><div class="v" style="font-size:22px">${fmtQty(now.q)}</div><div class="s">${UI.asOf} 장마감</div></div>
+        <div class="card kpi"><div class="l">잔고 기준</div><div class="v" style="font-size:18px">${now.base ? '스냅샷 ' + now.base.date : '거래 누적'}</div><div class="s">${now.base ? fmtQty(now.base.q) + ' + 이후 거래 ' + now.cnt + '건' : '전체 거래 ' + now.cnt + '건 합산'}</div></div>
+        <div class="card kpi"><div class="l">최근 변동일</div><div class="v" style="font-size:18px">${now.last || '-'}</div><div class="s">기준일 이후 내역 ${timeline(e).length - ev.length}건 별도</div></div>
+      </div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>일자</th><th>구분</th><th class="r">증감</th><th class="r">잔고</th><th>내용 / 출처</th></tr></thead><tbody>
+      ${ev.map(x => x.t === 's' ? `<tr class="snap"><td class="mono">${x.date}</td><td><span class="badge b-acc nodot">잔고 확정</span></td><td class="num ${x.hasPrior && x.diff !== 0n ? 'neg' : 'faint'}">${x.hasPrior ? (x.diff === 0n ? '대사 일치' : '차이 ' + fmtQty(x.diff, true)) : '기초'}</td><td class="num"><b>${fmtQty(x.bal)}</b></td><td class="faint" style="font-size:12px">${x.implicit ? '전체 잔고에 미기재 → 0 간주 · ' : ''}${esc(x.src)}</td></tr>`
+        : `<tr><td class="mono">${x.date}</td><td>${esc(x.type)}</td><td class="num ${qtyCls(x.q)}">${fmtQty(x.q, true)}</td><td class="num ${x.bal < 0n ? 'neg' : ''}">${fmtQty(x.bal)}</td><td class="faint" style="font-size:12px">${x.ref ? '#' + esc(x.ref) + ' · ' : ''}${x.memo ? esc(x.memo) + ' · ' : ''}${esc(x.src)}</td></tr>`).reverse().join('') || '<tr><td colspan="5" class="empty">기준일까지 내역이 없습니다.</td></tr>'}
+      </tbody></table></div></div>`, {drawer:true});
+}
+
+/* --------------------------- 업로드 다이얼로그 --------------------------- */
+let IMP = null; const QUEUE = [];
+async function handleFiles(files) {
+  for (const f of files) QUEUE.push(f);
+  if (!IMP) nextInQueue();
+}
+async function nextInQueue() {
+  const f = QUEUE.shift(); if (!f) return;
+  try {
+    const sheets = await readFileToSheets(f);
+    if (!sheets.some(s => s.rows.length)) throw new Error('내용이 비어 있습니다.');
+    IMP = newImport(f.name, sheets); renderImport();
+  } catch (e) { toast(f.name + ': ' + e.message, 'err'); nextInQueue(); }
+}
+function startPaste(text) {
+  if (!text.trim()) { toast('붙여넣은 내용이 없습니다.', 'warn'); return; }
+  const sheets = /<table[\s>]/i.test(text) ? parseHtmlTables(text) : [{name:'붙여넣기', rows:parseDelimited(text)}];
+  IMP = newImport('붙여넣기 ' + fmtDT(new Date().toISOString()), sheets); renderImport();
+}
+function renderImport() {
+  const imp = IMP, rows = imp.sheets[imp.sheetIdx].rows, hdr = (rows[imp.headerRow] || []).map(cleanCell);
+  const built = buildRecords(imp); imp._built = built;
+  const ncol = Math.max(hdr.length, ...rows.slice(imp.headerRow, imp.headerRow + 30).map(r => (r || []).length));
+  const sample = c => { for (let i = imp.headerRow + 1; i < Math.min(rows.length, imp.headerRow + 12); i++) { const v = cleanCell((rows[i] || [])[c]); if (v) return v; } return ''; };
+  const colOpts = sel => `<option value="-1">— 사용 안 함 —</option>` + Array.from({length:ncol}, (_, c) => `<option value="${c}" ${sel === c ? 'selected' : ''}>${colName(c)} · ${esc((hdr[c] || '(빈 머리글)').slice(0, 18))}${sample(c) ? ' — ' + esc(sample(c).slice(0, 14)) : ''}</option>`).join('');
+  const mv = imp.kind === 'movement';
+  const shown = FIELDS.filter(f => mv || !['type', 'inQty', 'outQty', 'ref', 'memo'].includes(f.key));
+  const need = mv ? (imp.map.inQty >= 0 || imp.map.outQty >= 0 ? [] : ['qty']) : ['qty'];
+  const missing = need.filter(k => imp.map[k] < 0).concat(imp.map.code < 0 && imp.map.name < 0 ? ['code'] : []);
+  const n = built.notes, valid = mv ? built.recs.filter(r => !r.dup).length : built.snapAgg.size;
+  const prev = mv ? built.recs : [...built.snapAgg.values()];
+  const showErr = imp.tab === 'err';
+  openModal(`<div class="modal-h"><div><h2>양식 반영 — ${esc(imp.fileName)}</h2><div class="muted" style="font-size:12.5px">열을 자동으로 인식했습니다. 확인 후 반영하세요.</div></div><button class="btn icon-btn btn-ghost" data-act="imp-cancel">${ic('x')}</button></div>
+  <div class="modal-b">
+    <div class="grid" style="grid-template-columns:330px 1fr;gap:20px">
+      <div>
+        <div class="sec-t">양식 유형</div>
+        <div class="kind-cards">
+          <div class="kind-card ${mv ? 'on' : ''}" data-act="imp-kind" data-k="movement"><b>거래내역</b><span>입고·출고 증감</span></div>
+          <div class="kind-card ${!mv ? 'on' : ''}" data-act="imp-kind" data-k="snapshot"><b>잔고 (스냅샷)</b><span>기준일 보유수량 확정</span></div>
+        </div>
+        <div class="sec-t">원본</div>
+        <div class="grid" style="grid-template-columns:1fr 110px;gap:10px">
+          <label class="field"><span>시트</span><select class="select input" data-imp="sheetIdx">${imp.sheets.map((s, i) => `<option value="${i}" ${i === imp.sheetIdx ? 'selected' : ''}>${esc(s.name)} (${s.rows.length}행)</option>`).join('')}</select></label>
+          <label class="field"><span>머리글 행</span><input type="number" min="1" class="input" data-imp="headerRow" value="${imp.headerRow + 1}"></label>
+        </div>
+        <div class="sec-t">기본값 · 옵션</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${!mv ? `<label class="field"><span>잔고 기준일 ${imp.map.date >= 0 ? '(일자 열이 비어있는 행에만 적용)' : ''}</span><input type="date" class="input" data-imp="snapDate" value="${imp.snapDate}"></label>
+            <label class="check"><input type="checkbox" data-imp="full" ${imp.full ? 'checked' : ''}>전체 잔고 — 파일에 없는 종목은 해당 계좌에서 0으로 간주</label>`
+          : `<label class="field"><span>일자 열이 없거나 빈 행의 일자</span><input type="date" class="input" data-imp="defaultDate" value="${imp.defaultDate}"></label>
+            <label class="check"><input type="checkbox" data-imp="skipDup" ${imp.skipDup ? 'checked' : ''}>이미 반영된 동일 거래는 건너뛰기</label>`}
+          <label class="field"><span>계좌 열이 없거나 빈 행의 계좌명</span><input class="input" data-imp="defaultAccount" value="${esc(imp.defaultAccount)}" placeholder="기본계좌"></label>
+          <label class="check"><input type="checkbox" data-imp="padCode" ${imp.padCode ? 'checked' : ''}>숫자 종목코드 6자리 0 채움 (5930 → 005930)</label>
+        </div>
+      </div>
+      <div style="min-width:0">
+        <div class="sec-t">열 매핑</div>
+        <div class="map-grid">${shown.map(f => `<label class="field"><span>${f.label}${need.includes(f.key) || f.key === 'code' ? ' <b class="neg">*</b>' : ''}</span><select class="select input" data-map="${f.key}" style="${imp.map[f.key] >= 0 ? 'border-color:var(--accent)' : ''}">${colOpts(imp.map[f.key])}</select></label>`).join('')}</div>
+        ${mv && imp.map.type < 0 && imp.map.inQty < 0 && imp.map.outQty < 0 ? '<div class="note" style="margin-top:10px">구분 열이 없으므로 <b>수량의 부호</b>로 입고(+)/출고(−)를 판단합니다.</div>' : ''}
+        ${missing.length ? `<div class="note" style="margin-top:10px;border-color:var(--red);color:var(--red)">필수 열(${missing.map(k => FIELDS.find(f => f.key === k).label).join(', ')})을 지정해 주세요.</div>` : ''}
+        <div class="sum-row" style="margin:16px 0 10px">
+          <span class="badge b-ok">반영 예정 ${valid.toLocaleString()}${mv ? '건' : '개 포지션'}</span>
+          ${built.errs.length ? `<span class="badge b-err">오류 ${built.errs.length}행</span>` : ''}
+          ${n.dup ? `<span class="badge b-warn">중복 제외 ${n.dup}</span>` : ''}
+          ${n.total ? `<span class="badge nodot">합계행 제외 ${n.total}</span>` : ''}
+          ${n.zero ? `<span class="badge nodot">수량 0 제외 ${n.zero}</span>` : ''}
+          ${n.merged ? `<span class="badge b-info nodot">동일 종목 ${n.merged}행 합산</span>` : ''}
+          ${n.abs ? `<span class="badge b-info nodot">음수 수량 ${n.abs}건은 구분 기준으로 부호 적용</span>` : ''}
+        </div>
+        <div class="tabs" style="margin-bottom:10px"><a class="${!showErr ? 'on' : ''}" data-act="imp-tab" data-t="preview">미리보기</a><a class="${showErr ? 'on' : ''}" data-act="imp-tab" data-t="err">오류 행 <span class="${built.errs.length ? 'neg' : 'faint'}">${built.errs.length}</span></a></div>
+        <div class="tbl-wrap" style="max-height:340px">
+        ${showErr ? (built.errs.length ? `<table class="tbl"><thead><tr><th class="r">행</th><th>사유</th><th>원본</th></tr></thead><tbody>${built.errs.slice(0, 200).map(r => `<tr><td class="num">${r.row}</td><td class="neg">${esc(r.msg)}</td><td class="faint mono" style="font-size:11.5px">${esc(r.raw)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">오류 행이 없습니다.</div>')
+        : (prev.length ? `<table class="tbl"><thead><tr><th class="r">행</th><th>일자</th>${mv ? '<th>구분</th>' : ''}<th>계좌</th><th>종목코드</th><th>종목명</th><th class="r">${mv ? '증감 수량' : '잔고 수량'}</th>${mv ? '<th>참조</th>' : ''}</tr></thead><tbody>${prev.slice(0, 150).map(r => `<tr style="${r.dup ? 'opacity:.45' : ''}"><td class="num faint">${r.row}${r.lines > 1 ? ` (+${r.lines - 1})` : ''}</td><td class="mono">${r.date}</td>${mv ? `<td>${esc(r.type)}${r.dup ? ' <span class="badge b-warn nodot">중복</span>' : ''}</td>` : ''}<td>${esc(r.account)}</td><td class="code">${esc(r.code)}</td><td>${esc(r.name)}</td><td class="num ${mv ? qtyCls(r.q) : ''}">${fmtQty(r.q, mv)}</td>${mv ? `<td class="mono faint">${esc(r.ref)}</td>` : ''}</tr>`).join('')}</tbody></table>${prev.length > 150 ? `<div class="pager" style="padding:8px 14px">… 외 ${prev.length - 150}행</div>` : ''}` : '<div class="empty">반영할 행이 없습니다. 머리글 행과 열 매핑을 확인하세요.</div>')}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-f"><span class="muted" style="margin-right:auto;font-size:12px">${QUEUE.length ? `대기 중인 파일 ${QUEUE.length}개` : ''}</span><button class="btn" data-act="imp-cancel">취소</button><button class="btn btn-primary" data-act="imp-commit" ${missing.length || !valid ? 'disabled' : ''}>${valid.toLocaleString()}${mv ? '건' : '개'} 반영</button></div>`, {wide:true});
+}
+
+/* ------------------------------ 내보내기 ------------------------------ */
+const csvCell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const codeCell = c => /^0\d+$/.test(c) ? '="' + c + '"' : c;
+function download(name, text, type = 'text/csv;charset=utf-8') {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const toCsv = rows => '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+function exportHoldings() {
+  const H = filteredHoldings().sort((a, b) => a.e.code.localeCompare(b.e.code) || a.e.account.localeCompare(b.e.account));
+  const head = ['기준일', '계좌', '종목코드', '종목명', '자산구분', '보유수량'].concat(UI.cmp ? ['비교일(' + UI.cmp + ') 수량', '증감'] : []).concat(['잔고기준', '최근변동일']);
+  const rows = [head].concat(H.map(h => [UI.asOf, h.e.account, codeCell(h.e.code), h.e.name, h.e.cls, plainQty(h.q)].concat(UI.cmp ? [plainQty(h.c), plainQty(h.q - h.c)] : []).concat([h.base ? '스냅샷 ' + h.base.date : '거래누적', h.last])));
+  download(`보유담보_${UI.asOf}.csv`, toCsv(rows));
+}
+function exportLedger() {
+  const L = UI.lg, rows = ledgerRows(), bm = idx().bmap;
+  const out = L.tab === 'mv' ? [['일자', '구분', '계좌', '종목코드', '종목명', '자산구분', '수량', '참조번호', '비고', '출처']].concat(rows.map(m => [m.date, m.type, m.account, codeCell(m.code), m.name, m.cls, plainQty(BigInt(m.q)), m.ref, m.memo, (bm.get(m.b) || {}).fileName || '']))
+    : [['기준일', '계좌', '종목코드', '종목명', '자산구분', '수량', '출처']].concat(rows.map(m => [m.date, m.account, codeCell(m.code), m.name, m.cls, plainQty(BigInt(m.q)), (bm.get(m.b) || {}).fileName || '']));
+  download(`${L.tab === 'mv' ? '거래원장' : '잔고스냅샷'}_${today()}.csv`, toCsv(out));
+}
+
+/* ------------------------------ 샘플 ------------------------------ */
+function loadSample() {
+  const A = 'A증권 담보계좌', B = '예탁원 대차담보', C = 'B은행 RP담보';
+  const snapRows = [['기준일', '계좌', '종목코드', '종목명', '자산구분', '보유수량'],
+    ['2026-11-30', A, 'KR103502GE38', '국고채권 03250-3406', '국고채', '50,000,000,000'],
+    ['2026-11-30', A, 'KR103504GE36', '국고채권 02875-2906', '국고채', '12,500,000,000'],
+    ['2026-11-30', A, '005930', '삼성전자', '주식', '1,250,000'],
+    ['2026-11-30', B, '000660', 'SK하이닉스', '주식', '84,300'],
+    ['2026-11-30', B, 'KR6000011E57', '한국전력공사채권 1234', '특수채', '3,000,000,000'],
+    ['2026-11-30', C, 'KR103502GE38', '국고채권 03250-3406', '국고채', '20,000,000,000'],
+    ['2026-11-30', C, 'KRCASHKRW', '원화현금', '현금', '1,520,000,000.50']];
+  const mvRows = [['거래일자', '입출고구분', '계좌', '종목코드', '종목명', '자산구분', '수량', '거래번호', '비고'],
+    ['2026-12-01', '담보입고', A, 'KR103502GE38', '국고채권 03250-3406', '국고채', '5,000,000,000', 'T2612010001', '추가담보 요청'],
+    ['2026-12-02', '담보출고', A, '005930', '삼성전자', '주식', '150,000', 'T2612020004', ''],
+    ['2026-12-03', '대체입고', B, '000660', 'SK하이닉스', '주식', '12,000', 'T2612030002', ''],
+    ['2026-12-04', '담보해지', C, 'KR103502GE38', '국고채권 03250-3406', '국고채', '-7,500,000,000', 'T2612040011', '만기 해지'],
+    ['2026-12-05', '담보설정', C, 'KR103504GE36', '국고채권 02875-2906', '국고채', '4,000,000,000', 'T2612050003', '신규'],
+    ['2026-12-08', '입고', C, 'KRCASHKRW', '원화현금', '현금', '479,999,999.5', 'T2612080007', '증거금'],
+    ['2026-12-09', '출고', A, 'KR103504GE36', '국고채권 02875-2906', '국고채', '2,500,000,000', 'T2612090001', ''],
+    ['2026-12-10', '담보입고', A, '005930', '삼성전자', '주식', '30,000', 'T2612100002', ''],
+    ['합계', '', '', '', '', '', '', '', '']];
+  const i1 = newImport('샘플_잔고_20261130.csv', [{name:'잔고', rows:snapRows}]); i1.kind = 'snapshot'; i1.snapDate = '2026-11-30';
+  commitImport(i1, buildRecords(i1));
+  const i2 = newImport('샘플_거래내역_202612.csv', [{name:'거래', rows:mvRows}]);
+  commitImport(i2, buildRecords(i2));
+  save(); toast('샘플 데이터(잔고 1건 + 거래내역 8건)를 불러왔습니다.');
+  if (UI.asOf < '2026-12-10') UI.asOf = '2026-12-10';
+  render();
+}
+const TPL_MV = [['일자', '구분', '계좌', '종목코드', '종목명', '자산구분', '수량', '참조번호', '비고'], ['2026-12-01', '입고', 'A증권 담보계좌', 'KR103502GE38', '국고채권 03250-3406', '국고채', '1000000000', 'T0001', ''], ['2026-12-02', '출고', 'A증권 담보계좌', '="005930"', '삼성전자', '주식', '1500', 'T0002', '']];
+const TPL_SNAP = [['기준일', '계좌', '종목코드', '종목명', '자산구분', '보유수량'], ['2026-11-30', 'A증권 담보계좌', 'KR103502GE38', '국고채권 03250-3406', '국고채', '50000000000'], ['2026-11-30', 'A증권 담보계좌', '="005930"', '삼성전자', '주식', '125000']];
+
+/* ------------------------------ 이벤트 ------------------------------ */
+const ACT = {
+  'pick-file': () => $('#file-input').click(),
+  theme: () => { S.settings.theme = S.settings.theme === 'light' ? 'dark' : 'light'; save(); render(); },
+  close: () => closeModal && closeModal(),
+  'close-bg': (t, e) => { if (e.target === t) closeModal(); },
+  drill: t => openDrill(t.dataset.k),
+  group: t => { UI.group = t.dataset.g; render(); },
+  toggle: t => { const o = t.dataset.o; UI.open.has(o) ? UI.open.delete(o) : UI.open.add(o); renderHoldTable(); },
+  sort: t => { const k = t.dataset.k; UI.sort = {k, d:UI.sort.k === k ? -UI.sort.d : (k === 'qty' || k === 'last' ? -1 : 1)}; renderHoldTable(); },
+  'prev-day': () => { const d = new Date(UI.asOf + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); UI.cmp = d.toISOString().slice(0, 10); render(); },
+  'clear-cmp': () => { UI.cmp = ''; render(); },
+  'export-hold': exportHoldings, 'export-ledger': exportLedger,
+  'tpl-mv': () => download('담보_거래내역_양식.csv', toCsv(TPL_MV)),
+  'tpl-snap': () => download('담보_잔고_양식.csv', toCsv(TPL_SNAP)),
+  sample: () => loadSample(),
+  paste: () => { location.hash = '#/import'; setTimeout(() => $('#paste-area') && $('#paste-area').focus(), 50); },
+  'paste-go': () => startPaste($('#paste-area').value),
+  lgtab: t => { UI.lg.tab = t.dataset.t; UI.lg.page = 0; render(); },
+  lgpage: t => { UI.lg.page += +t.dataset.d; renderLedgerTable(); },
+  vtab: t => { UI.vtab = t.dataset.t; render(); },
+  'del-row': t => {
+    const list = t.dataset.t === 'mv' ? S.movements : S.snapshots; const i = list.findIndex(m => m.id === t.dataset.id); if (i < 0) return;
+    const m = list[i]; if (!confirm(`${m.date} ${m.account} ${m.code} ${fmtQty(BigInt(m.q), t.dataset.t === 'mv')} 행을 삭제할까요?`)) return;
+    list.splice(i, 1); const b = S.batches.find(x => x.id === m.b); if (b) b.rows--; save(); toast('삭제했습니다.'); render();
+  },
+  'del-batch': t => {
+    const b = S.batches.find(x => x.id === t.dataset.id); if (!b) return;
+    if (!confirm(`'${b.kind === 'manual' ? '수기 입력' : b.fileName}' 업로드(${b.rows}건)를 되돌릴까요?\n해당 업로드로 반영된 내역이 모두 삭제됩니다.`)) return;
+    S.movements = S.movements.filter(m => m.b !== b.id); S.snapshots = S.snapshots.filter(m => m.b !== b.id); S.batches = S.batches.filter(x => x !== b);
+    save(); toast('업로드를 되돌렸습니다.'); render();
+  },
+  'batch-errs': t => { const b = S.batches.find(x => x.id === t.dataset.id); openModal(`<div class="modal-h"><h2>오류 행 — ${esc(b.fileName)}</h2><button class="btn icon-btn btn-ghost" data-act="close">${ic('x')}</button></div><div class="modal-b"><div class="tbl-wrap" style="max-height:60vh"><table class="tbl"><thead><tr><th class="r">행</th><th>사유</th><th>원본</th></tr></thead><tbody>${(b.errors || []).map(r => `<tr><td class="num">${r.row}</td><td class="neg">${esc(r.msg)}</td><td class="faint mono" style="font-size:11.5px">${esc(r.raw)}</td></tr>`).join('')}</tbody></table></div>${b.errorCount > (b.errors || []).length ? `<div class="pager">상위 ${(b.errors || []).length}행만 저장됨 (전체 ${b.errorCount}행)</div>` : ''}</div>`, {wide:true}); },
+  'imp-kind': t => { IMP.kind = t.dataset.k; renderImport(); },
+  'imp-tab': t => { IMP.tab = t.dataset.t; renderImport(); },
+  'imp-cancel': () => { IMP = null; closeModal(); nextInQueue(); },
+  'imp-commit': () => {
+    const imp = IMP, built = imp._built, b = commitImport(imp, built);
+    if (!save()) { // 롤백
+      S.movements = S.movements.filter(m => m.b !== b.id); S.snapshots = S.snapshots.filter(m => m.b !== b.id); S.batches = S.batches.filter(x => x !== b); invalidate(); return;
+    }
+    IMP = null; closeModal();
+    if (imp.kind === 'snapshot' && imp.map.date < 0) UI.asOf = UI.asOf < imp.snapDate ? imp.snapDate : UI.asOf;
+    const v = validation();
+    toast(`${b.fileName}: ${b.rows.toLocaleString()}${imp.kind === 'snapshot' ? '개 포지션' : '건'} 반영${built.errs.length ? `, 오류 ${built.errs.length}행 제외` : ''}${v.mism.length ? ` · 대사 불일치 ${v.mism.length}건 확인 필요` : ''}`, built.errs.length || v.mism.length ? 'warn' : 'ok');
+    if (location.hash !== '#/holdings' && !QUEUE.length) location.hash = '#/holdings'; else render();
+    nextInQueue();
+  },
+  manual: () => {
+    const accts = [...new Set([...S.movements, ...S.snapshots].map(m => m.account))];
+    openModal(`<div class="modal-h"><h2>수기 조정 입력</h2><button class="btn icon-btn btn-ghost" data-act="close">${ic('x')}</button></div>
+      <div class="modal-b"><div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <label class="field"><span>일자</span><input type="date" class="input" id="mn-date" value="${UI.asOf}"></label>
+        <label class="field"><span>구분</span><select class="select input" id="mn-dir"><option value="1">입고 (+)</option><option value="-1">출고 (−)</option></select></label>
+        <label class="field" style="grid-column:1/-1"><span>계좌 / 상대방</span><input class="input" id="mn-acct" list="mn-accts" value="${esc(accts[0] || '')}"><datalist id="mn-accts">${accts.map(a => `<option value="${esc(a)}">`).join('')}</datalist></label>
+        <label class="field"><span>종목코드</span><input class="input mono" id="mn-code"></label>
+        <label class="field"><span>종목명</span><input class="input" id="mn-name"></label>
+        <label class="field"><span>수량</span><input class="input mono" id="mn-qty" placeholder="1,000"></label>
+        <label class="field"><span>비고 (사유)</span><input class="input" id="mn-memo"></label>
+      </div></div><div class="modal-f"><button class="btn" data-act="close">취소</button><button class="btn btn-primary" data-act="manual-save">반영</button></div>`);
+  },
+  'manual-save': () => {
+    const date = $('#mn-date').value, acct = $('#mn-acct').value.trim(), code = $('#mn-code').value.trim().toUpperCase(), q = parseQty($('#mn-qty').value), dir = BigInt($('#mn-dir').value);
+    if (!date || !acct || !code || q === null || q === 0n) { toast('일자 · 계좌 · 종목코드 · 수량을 정확히 입력하세요.', 'err'); return; }
+    const b = {id:uid(), seq:++S.seq, kind:'manual', fileName:'수기 입력', sheet:'', importedAt:new Date().toISOString(), rows:1, errorCount:0, errors:[], notes:{}};
+    const nm = $('#mn-name').value.trim() || (idx().keys.get(KEY(acct, code)) || {}).name || '';
+    S.batches.push(b); S.movements.push({id:uid(), b:b.id, seq:b.seq, row:0, date, type:dir > 0n ? '수기 입고' : '수기 출고', account:acct, code, name:nm, cls:'', q:(dir * (q < 0n ? -q : q)).toString(), ref:'', memo:$('#mn-memo').value.trim()});
+    save(); closeModal(); toast('수기 조정을 반영했습니다.'); render();
+  },
+  'kw-save': () => { const sp = s => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean); S.settings.plus = sp($('#kw-plus').value); S.settings.minus = sp($('#kw-minus').value); save(); toast('구분 키워드를 저장했습니다.'); },
+  'kw-reset': () => { $('#kw-plus').value = DEFAULT_PLUS.join(', '); $('#kw-minus').value = DEFAULT_MINUS.join(', '); },
+  backup: () => download(`담보포털_백업_${today()}.json`, JSON.stringify(S), 'application/json'),
+  restore: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.onchange = async () => { try { const d = JSON.parse(await i.files[0].text()); if (!d || !Array.isArray(d.batches) || !Array.isArray(d.movements)) throw new Error(); if (!confirm('현재 데이터를 백업 파일 내용으로 교체할까요?')) return; S = d; S.snapshots = S.snapshots || []; S.settings = Object.assign(blankState().settings, S.settings || {}); save(); toast('백업을 복원했습니다.'); render(); } catch (e) { toast('올바른 백업 파일이 아닙니다.', 'err'); } }; i.click(); },
+  reset: () => { if (!confirm('모든 업로드·거래·잔고 데이터를 삭제합니다. 계속할까요?\n(먼저 JSON 백업을 권장합니다)')) return; const th = S.settings; S = blankState(); S.settings = th; save(); toast('초기화했습니다.'); render(); },
+};
+document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return; const f = ACT[t.dataset.act]; if (f) { if (t.tagName === 'A') e.preventDefault(); f(t, e); } });
+function setPath(path, val) { const p = path.split('.'); let o = UI; while (p.length > 1) o = o[p.shift()]; o[p[0]] = val; }
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.bind === 'q') { UI.q = t.value; renderHoldTable(); }
+  else if (t.dataset.bind === 'lg.q') { UI.lg.q = t.value; UI.lg.page = 0; renderLedgerTable(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.bind && !['q', 'lg.q'].includes(t.dataset.bind)) {
+    const v = t.type === 'checkbox' ? t.checked : t.value;
+    if (t.dataset.bind === 'asOf' && !v) { t.value = UI.asOf; return; }
+    setPath(t.dataset.bind, v); if (t.dataset.bind.startsWith('lg.')) { UI.lg.page = 0; renderLedgerTable(); } else render();
+  } else if (t.dataset.imp && IMP) {
+    const k = t.dataset.imp;
+    if (k === 'sheetIdx') setSheet(IMP, +t.value);
+    else if (k === 'headerRow') { IMP.headerRow = Math.max(0, (+t.value || 1) - 1); IMP.map = autoMap((IMP.sheets[IMP.sheetIdx].rows[IMP.headerRow] || []).map(cleanCell)); }
+    else IMP[k] = t.type === 'checkbox' ? t.checked : t.value;
+    renderImport();
+  } else if (t.dataset.map && IMP) { IMP.map[t.dataset.map] = +t.value; renderImport(); }
+});
+$('#file-input').addEventListener('change', e => { handleFiles([...e.target.files]); e.target.value = ''; });
+document.addEventListener('dragover', e => { e.preventDefault(); const d = $('#drop-main'); d && d.classList.add('over'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) { const d = $('#drop-main'); d && d.classList.remove('over'); } });
+document.addEventListener('drop', e => { e.preventDefault(); const d = $('#drop-main'); d && d.classList.remove('over'); if (e.dataTransfer.files.length) handleFiles([...e.dataTransfer.files]); });
+document.addEventListener('paste', e => {
+  if (IMP || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+  const html = e.clipboardData.getData('text/html'), txt = e.clipboardData.getData('text/plain');
+  if (txt && txt.includes('\t')) { e.preventDefault(); startPaste(txt); } else if (html && /<table/i.test(html)) { e.preventDefault(); startPaste(html); }
+});
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
